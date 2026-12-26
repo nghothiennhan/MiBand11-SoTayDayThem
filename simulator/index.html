@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mi Band 11 Studio — Sổ Tay Dạy Thêm (v1.4)</title>
+  <title>Mi Band 11 Studio — Sổ Tay Dạy Thêm (v1.5)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -580,6 +580,20 @@
       flex-shrink: 0;
     }
 
+    .v-barcode-frame {
+      width: 162px;
+      height: 292px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .v-barcode-frame canvas { width: 112px !important; height: 268px !important; image-rendering: pixelated; }
+
     .v-qr-frame {
       width: 176px;
       height: 176px;
@@ -919,9 +933,9 @@
       <div>
         <div class="brand-title">
           Sổ Tay Dạy Thêm
-          <span class="version-badge">Mi Band 11 • v1.4</span>
+          <span class="version-badge">Mi Band 11 • v1.5</span>
         </div>
-        <div class="brand-sub">Toán 8 - Nhất Ý (chuẩn 120p) • 2 nút chính: Check-in & Số buổi dạy</div>
+        <div class="brand-sub">Toán 8 - Nhất Ý (chuẩn 120p) • Mã vạch dọc Code-128 & QR gộp</div>
       </div>
     </div>
 
@@ -975,11 +989,9 @@
 
         <button class="tab-btn" data-tab="qr" onclick="switchStudioTab('qr')">
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
-            <rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3z"></path>
-            <path d="M20 14v3h-3"></path><path d="M14 20h7"></path>
+            <path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path>
           </svg>
-          <span>QR Đồng bộ</span>
+          <span>Mã vạch / QR</span>
           <span id="qrLiveDot" class="live-dot"></span>
         </button>
 
@@ -1115,16 +1127,16 @@
         </div>
       </div>
 
-      <!-- TAB 2: QR ĐỒNG BỘ GỘP -->
+      <!-- TAB 2: MÃ VẠCH / QR ĐỒNG BỘ -->
       <div id="tab-qr" class="tab-body">
-        <h2 class="section-label">Mã QR gộp đang phát trên Mi Band 11</h2>
+        <h2 class="section-label">Mã vạch Code-128 / QR đang phát trên Mi Band 11</h2>
         <div class="meta-strip">
-          <span id="qrStatusPill" class="meta-pill">Chưa mở màn hình QR</span>
+          <span id="qrStatusPill" class="meta-pill">Chưa mở màn hình xuất mã</span>
           <span id="qrLengthPill" class="meta-pill">0 ký tự</span>
-          <span id="qrModePill" class="meta-pill">Chế độ: QR Gọn</span>
+          <span id="qrModePill" class="meta-pill">Định dạng: Mã vạch dọc</span>
         </div>
 
-        <div id="qrPayloadBox" class="payload-card">Không xuất QR lẻ từng buổi. Hãy Check-in → Check-out chốt 1 hoặc nhiều buổi, sau đó bấm nút màu vàng "Xuất QR" trên màn hình chính hoặc Sổ buổi dạy.</div>
+        <div id="qrPayloadBox" class="payload-card">Hãy Check-in → Check-out chốt buổi học (hoặc nạp 4 buổi mẫu), sau đó vào "Số buổi dạy" → bấm "XUẤT MÃ ĐỒNG BỘ" để hiện Mã vạch Code-128 dọc (bạn có thể chĩa camera điện thoại quét trực tiếp ngay trên màn hình máy tính).</div>
 
         <div class="btn-row">
           <button id="btnSimScan" class="btn btn-primary" onclick="simulatePhoneScan()" disabled>
@@ -1279,6 +1291,109 @@
       return raw < 3 ? 0 : clampExtra(Math.max(5, Math.round(raw / 5) * 5));
     };
 
+    const CODE128_PATTERNS = [
+      '212222','222122','222221','121223','121322','131222','122213','122312','132212','221213',
+      '221312','231212','112232','122132','122231','113222','123122','123221','223211','221132',
+      '221231','213212','223112','312131','311222','321122','321221','312212','322112','322211',
+      '212123','212321','232121','111323','131123','131321','112313','132113','132311','211313',
+      '231113','231311','112133','112331','132131','113123','113321','133121','313121','211331',
+      '231131','213113','213311','213131','311123','311321','331121','312113','312311','332111',
+      '314111','221411','431111','111224','111422','121124','121421','141122','141221','112214',
+      '112412','122114','122411','142112','142211','241211','221114','413111','241112','134111',
+      '111242','121142','121241','114212','124112','124211','411212','421112','421211','212141',
+      '214121','412121','111143','111341','131141','114113','114311','411113','411311','113141',
+      '114131','311141','411131','211412','211214','211232','2331112'
+    ];
+
+    function encodeCode128CModules(digits) {
+      const clean = String(digits || '').replace(/\D/g, '');
+      if (!clean || clean.length % 2 !== 0) return [];
+      const codes = [105]; // Start C
+      let checksum = 105;
+      for (let i = 0; i < clean.length; i += 2) {
+        const val = parseInt(clean.slice(i, i + 2), 10);
+        codes.push(val);
+        checksum += val * ((i / 2) + 1);
+      }
+      codes.push(checksum % 103);
+      codes.push(106); // Stop
+      const runs = [];
+      for (const c of codes) {
+        const pat = CODE128_PATTERNS[c];
+        for (let k = 0; k < pat.length; k++) {
+          runs.push({ isBar: k % 2 === 0, width: parseInt(pat[k], 10) });
+        }
+      }
+      return runs;
+    }
+
+    function drawCode128CVertical(canvas, digits) {
+      if (!canvas) return;
+      const runs = encodeCode128CModules(digits);
+      if (!runs.length) return;
+      const totalMod = runs.reduce((acc, r) => acc + r.width, 0);
+      const quiet = 10;
+      const scale = 4; // Crisp 4px per module, zero anti-aliasing blur
+      canvas.width = 224;
+      canvas.height = (totalMod + quiet * 2) * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000000';
+      let y = quiet * scale;
+      for (const r of runs) {
+        const h = r.width * scale;
+        if (r.isBar) ctx.fillRect(0, y, canvas.width, h);
+        y += h;
+      }
+    }
+
+    function encodeBarcode18(rec) {
+      const startTs = Math.max(0, Math.floor(Number(rec.startTs || 0)));
+      const d = new Date(startTs * 1000);
+      const yy = pad2(d.getFullYear() % 100);
+      const mo = pad2(d.getMonth() + 1);
+      const dd = pad2(d.getDate());
+      const hh = pad2(d.getHours());
+      const mi = pad2(d.getMinutes());
+      const eee = ('000' + String(Math.max(0, Math.min(999, clampExtra(rec.extraMin || 0) + 100)))).slice(-3);
+      const n = String(Math.max(0, Math.min(NOTE_TAGS.length - 1, Number(rec.noteCode || 0))));
+      const aa = pad2(Math.max(0, Math.min(99, Math.round(Number(rec.actualMin || rec.baseMin || 120) / 5))));
+      return `88${yy}${mo}${dd}${hh}${mi}${eee}${n}${aa}`;
+    }
+
+    function decodeBarcode18(rawInput) {
+      const raw = String(rawInput || '').trim();
+      if (!/^88\d{16}$/.test(raw)) return null;
+      const yy = parseInt(raw.slice(2, 4), 10);
+      const mo = parseInt(raw.slice(4, 6), 10);
+      const dd = parseInt(raw.slice(6, 8), 10);
+      const hh = parseInt(raw.slice(8, 10), 10);
+      const mi = parseInt(raw.slice(10, 12), 10);
+      const eee = parseInt(raw.slice(12, 15), 10);
+      const noteCode = Math.max(0, Math.min(NOTE_TAGS.length - 1, parseInt(raw.slice(15, 16), 10) || 0));
+      const aa = parseInt(raw.slice(16, 18), 10);
+      if (mo < 1 || mo > 12 || dd < 1 || dd > 31 || hh > 23 || mi > 59) return null;
+      const dt = new Date(2000 + yy, mo - 1, dd, hh, mi, 0, 0);
+      const startTs = Math.floor(dt.getTime() / 1000);
+      const cls = DEFAULT_CLASSES[0];
+      const baseMin = Number(cls.durationMin || 120);
+      const extraMin = clampExtra(eee - 100);
+      const actualMin = Math.max(5, aa * 5);
+      return {
+        id: 'bc_' + raw.slice(2, 12),
+        classId: cls.id,
+        className: cls.name,
+        startTs,
+        endTs: startTs + actualMin * 60,
+        baseMin,
+        actualMin,
+        extraMin,
+        totalMin: Math.max(0, baseMin + extraMin),
+        noteCode
+      };
+    }
+
     function encodeBody(r) {
       return `${r.id}~${r.classId}~${Math.floor(r.startTs).toString(36)}~${r.baseMin}~${r.actualMin}~${r.extraMin}~N~${r.noteCode || 0}~${utf8ToBase64Url(r.className)}`;
     }
@@ -1302,15 +1417,23 @@
     }
     function decodeQrContent(rawInput) {
       let raw = String(rawInput || '').trim();
+      if (/^88\d{16}$/.test(raw)) {
+        const bc = decodeBarcode18(raw);
+        return bc ? [bc] : [];
+      }
       if (raw.startsWith('http://') || raw.startsWith('https://')) {
         const m = raw.match(/[?&]p=([^&#]+)/);
         if (m && m[1]) raw = decodeURIComponent(m[1]);
+        if (/^88\d{16}$/.test(raw)) {
+          const bc = decodeBarcode18(raw);
+          return bc ? [bc] : [];
+        }
       }
       const parseBody = body => {
         const p = body.split('~');
         if (p.length < 8) return null;
         const startTs = parseInt(p[2], 36);
-        const baseMin = parseInt(p[3], 10) || 90;
+        const baseMin = parseInt(p[3], 10) || 120;
         const actualMin = parseInt(p[4], 10) || 0;
         const extraMin = parseInt(p[5], 10) || 0;
         const noteCode = parseInt(p[7], 10) || 0;
@@ -1347,6 +1470,7 @@
       noteCode: 0,
       confirmCancel: false,
       savedBanner: '',
+      codeFormat: 'barcode', // 'barcode' (default v1.5) | 'qr'
       qrPages: [],
       qrPageIdx: 0,
       qrMode: 'compact',
@@ -1401,10 +1525,8 @@
           ui.noteCode = 0;
         }
       } else if (page === 'qr') {
-        const pending = records.filter(r => !r.synced).sort((a, b) => a.startTs - b.startTs);
-        ui.qrPages = chunkRecordsForQr(pending);
-        ui.qrPageIdx = 0;
-        if (!syncBaseUrl) ui.qrMode = 'compact';
+        ui.codeFormat = 'barcode';
+        rebuildSyncPages();
       }
 
       if (replace) routeStack[routeStack.length - 1] = { page, params };
@@ -1467,7 +1589,7 @@
       hwRoute.textContent = `pages/${page}`;
       if (page === 'qr') {
         chassis.classList.add('qr-boost');
-        hwBright.textContent = '235/255 • Giữ sáng QR';
+        hwBright.textContent = '150/255 • Chống lóa (Giữ sáng)';
         hwBright.className = 'tele-val bright';
       } else {
         chassis.classList.remove('qr-boost');
@@ -1573,7 +1695,7 @@
             <div class="v-home-btn card" style="margin-bottom:0;" onclick="openHistory()">
               <div style="font-size:22px;font-weight:800;">Số buổi dạy</div>
               <div style="font-size:14px;font-weight:700;margin-top:6px;color:#9CA3AF;">${esc(historySub)}</div>
-              ${st.pending > 0 ? `<div style="margin-top:10px;background:#451A03;color:#FBBF24;font-size:12px;font-weight:800;padding:4px 10px;border-radius:12px;">${st.pending} buổi chờ QR</div>` : ''}
+              ${st.pending > 0 ? `<div style="margin-top:10px;background:#451A03;color:#FBBF24;font-size:12px;font-weight:800;padding:4px 10px;border-radius:12px;">${st.pending} buổi chờ sync</div>` : ''}
             </div>
           </div>
         </div>`;
@@ -1713,13 +1835,23 @@
         </div>`;
     }
 
+    function rebuildSyncPages() {
+      const pending = records.filter(r => !r.synced).sort((a, b) => a.startTs - b.startTs);
+      ui.qrPages = ui.codeFormat === 'barcode'
+        ? pending.map(r => [r])
+        : chunkRecordsForQr(pending);
+      ui.qrPageIdx = 0;
+      if (!syncBaseUrl) ui.qrMode = 'compact';
+    }
+
     function renderQrHtml() {
+      const isBc = ui.codeFormat === 'barcode';
       if (ui.doneBanner) {
         return `
           <div class="v-root v-root-qr">
             <div class="v-header-nav">
               <div class="v-back" onclick="goBack()">${CHEVRON_LEFT_SVG}</div>
-              <div class="v-title v-title-sub">QR Đồng bộ</div>
+              <div class="v-title v-title-sub">${isBc ? 'Mã vạch' : 'QR Đồng bộ'}</div>
             </div>
             <div class="v-center-msg">${esc(ui.doneBanner)}</div>
           </div>`;
@@ -1729,7 +1861,7 @@
           <div class="v-root v-root-qr">
             <div class="v-header-nav">
               <div class="v-back" onclick="goBack()">${CHEVRON_LEFT_SVG}</div>
-              <div class="v-title v-title-sub">QR Đồng bộ</div>
+              <div class="v-title v-title-sub">${isBc ? 'Mã vạch' : 'QR Đồng bộ'}</div>
             </div>
             <div class="v-center-msg" style="color:#A1A1AA;font-size:15px;">
               Tất cả buổi học đã đồng bộ xong.
@@ -1740,17 +1872,26 @@
 
       const batch = ui.qrPages[ui.qrPageIdx] || [];
       const totalPages = ui.qrPages.length;
-      const title = totalPages > 1 ? `QR Đồng bộ ${ui.qrPageIdx + 1}/${totalPages}` : 'QR Đồng bộ';
-      let line1 = '', line2 = '';
-      if (batch.length === 1) {
+      const title = isBc
+        ? (totalPages > 1 ? `Mã vạch ${ui.qrPageIdx + 1}/${totalPages}` : 'Mã vạch')
+        : (totalPages > 1 ? `QR Gộp ${ui.qrPageIdx + 1}/${totalPages}` : 'QR Đồng bộ');
+
+      let line1 = '', line2 = '', digitsLine = '';
+      if (isBc) {
         const r = batch[0];
-        line1 = `1 buổi: ${r.className} (${formatDateShort(r.startTs)})`;
+        digitsLine = encodeBarcode18(r);
+        line1 = `${r.className} • ${formatDateShort(r.startTs)}`;
+        const ex = r.extraMin !== 0 ? ` • ${formatExtra(r.extraMin)}` : '';
+        line2 = `${formatClock(r.startTs)} • ${r.totalMin}p${ex}`;
+      } else if (batch.length === 1) {
+        const r = batch[0];
+        line1 = `${r.className} • ${formatDateShort(r.startTs)}`;
         const ex = r.extraMin !== 0 ? ` • ${formatExtra(r.extraMin)}` : '';
         line2 = `${formatClock(r.startTs)} • ${r.totalMin}p${ex}`;
       } else {
-        line1 = `Gộp ${batch.length} buổi: ${batch.map(r => r.className).join(', ')}`;
+        line1 = `Gộp ${batch.length} buổi`;
         const sumEx = batch.reduce((a, r) => a + Number(r.extraMin || 0), 0);
-        line2 = sumEx !== 0 ? `Tổng cộng thêm: ${formatExtra(sumEx)}` : 'Quét 1 lần đồng bộ lên Sheet';
+        line2 = sumEx !== 0 ? `Cộng thêm: ${formatExtra(sumEx)}` : 'Quét 1 lần nhiều buổi';
       }
 
       return `
@@ -1760,20 +1901,26 @@
             <div class="v-title" style="font-size:17px;">${esc(title)}</div>
           </div>
           <div class="v-scroll">
-            <div class="v-qr-frame"><canvas id="bandQrCanvas"></canvas></div>
-            <div style="width:172px;color:#FFFFFF;font-size:15px;font-weight:800;text-align:center;">${esc(line1)}</div>
-            <div style="width:172px;color:#FBBF24;font-size:13px;font-weight:700;text-align:center;margin-top:4px;">${esc(line2)}</div>
+            ${isBc
+              ? `<div class="v-barcode-frame"><canvas id="bandBarcodeCanvas"></canvas></div>`
+              : `<div class="v-qr-frame"><canvas id="bandQrCanvas"></canvas></div>`}
+            <div style="width:172px;color:#FFFFFF;font-size:15px;font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(line1)}</div>
+            <div style="width:172px;color:#FBBF24;font-size:13px;font-weight:700;text-align:center;margin-top:3px;">${esc(line2)}</div>
+            ${isBc ? `<div style="width:172px;color:#71717A;font-size:11px;font-family:'JetBrains Mono',monospace;text-align:center;margin-top:3px;">${esc(digitsLine)}</div>` : ''}
             ${totalPages > 1 ? `
               <div class="v-pager">
                 <div class="v-pager-btn" onclick="qrPrev()">‹ Trước</div>
                 <span style="color:#A1A1AA;font-size:13px;font-weight:700;">${ui.qrPageIdx + 1}/${totalPages}</span>
                 <div class="v-pager-btn" onclick="qrNext()">Tiếp ›</div>
               </div>` : ''}
-            ${syncBaseUrl ? `
-              <div class="v-cta v-cta-sec" style="height:38px;margin-top:10px;margin-bottom:0;color:#38BDF8;font-size:13px;" onclick="qrToggleMode()">
+            <div class="v-cta v-cta-emerald" style="height:48px;margin-top:10px;margin-bottom:0;font-size:15px;" onclick="qrMarkSynced()">ĐÃ QUÉT XONG</div>
+            <div class="v-cta v-cta-sec" style="height:40px;margin-top:9px;margin-bottom:4px;color:#38BDF8;font-size:13px;" onclick="qrToggleFormat()">
+              ${isBc ? 'Đổi sang mã QR gộp' : 'Đổi sang Mã vạch'}
+            </div>
+            ${!isBc && syncBaseUrl ? `
+              <div class="v-cta v-cta-subtle" style="height:32px;margin-bottom:4px;color:#9CA3AF;font-size:12px;" onclick="qrToggleMode()">
                 ${ui.qrMode === 'url' ? 'QR Link (Camera)' : 'QR Gọn (Siêu nét)'}
               </div>` : ''}
-            <div class="v-cta v-cta-emerald" style="height:48px;margin-top:12px;margin-bottom:4px;font-size:15px;" onclick="qrMarkSynced()">ĐÃ QUÉT XONG</div>
           </div>
         </div>`;
     }
@@ -1781,6 +1928,16 @@
     function drawQrOnCanvas() {
       const batch = ui.qrPages[ui.qrPageIdx] || [];
       if (!batch.length) { updateQrInspector('', null); return; }
+
+      if (ui.codeFormat === 'barcode') {
+        const bc = encodeBarcode18(batch[0]);
+        ui.qrValue = bc;
+        const bcCanvas = document.getElementById('bandBarcodeCanvas');
+        drawCode128CVertical(bcCanvas, bc);
+        updateQrInspector(bc, batch);
+        return;
+      }
+
       const rawPayload = encodeBatchQr(batch);
       let content = rawPayload;
       if (ui.qrMode === 'url' && syncBaseUrl) {
@@ -1820,7 +1977,7 @@
             </div>
             ${st.pending > 0 ? `
               <div class="v-cta v-cta-amber" style="width:150px;height:42px;margin:10px auto 0;font-size:12px;" onclick="openSyncQr()">
-                XUẤT QR ĐỒNG BỘ (${st.pending})
+                XUẤT MÃ ĐỒNG BỘ (${st.pending})
               </div>` : ''}
           </div>
 
@@ -1859,7 +2016,7 @@
               <div style="color:#FFFFFF;font-size:18px;font-weight:800;margin-bottom:4px;">${esc(r.className)}</div>
               <div style="color:#9CA3AF;font-size:13px;margin-bottom:4px;">${formatDateFull(r.startTs)} • ${formatClock(r.startTs)} - ${formatClock(r.endTs)}</div>
               <div style="color:#38BDF8;font-size:14px;font-weight:700;">Tổng ${r.totalMin}p (${r.baseMin}p chuẩn)</div>
-              <div style="font-size:13px;font-weight:700;margin-top:5px;color:${r.synced ? '#34D399' : '#FBBF24'};">${r.synced ? 'Đã đồng bộ QR' : 'Chờ xuất QR gộp'}</div>
+              <div style="font-size:13px;font-weight:700;margin-top:5px;color:${r.synced ? '#34D399' : '#FBBF24'};">${r.synced ? 'Đã đồng bộ' : 'Chờ xuất mã đồng bộ'}</div>
             </div>
 
             <div class="v-stepper-card" style="text-align:left;">
@@ -2022,12 +2179,18 @@
       const exStr = rec.extraMin !== 0 ? `\nCộng thêm ${formatExtra(rec.extraMin)}` : '';
       ui.savedBanner = `Đã chốt ${rec.className}\nTổng ${rec.totalMin} phút${exStr}`;
       renderWatch();
-      showToast('Đã chốt buổi vào Sổ! Cuối ngày bấm "Xuất QR" để đồng bộ gộp lên Sheet.');
+      showToast('Đã chốt buổi vào Sổ! Vào "Số buổi dạy" → bấm "XUẤT MÃ ĐỒNG BỘ" để quét lên Sheet.');
       setTimeout(() => navigate('home'), 1200);
     }
 
     function qrPrev() { if (ui.qrPageIdx > 0) { ui.qrPageIdx--; renderWatch(); } }
     function qrNext() { if (ui.qrPageIdx < ui.qrPages.length - 1) { ui.qrPageIdx++; renderWatch(); } }
+    function qrToggleFormat() {
+      triggerHaptic('short', ui.codeFormat === 'barcode' ? 'Chuyển sang QR gộp' : 'Chuyển sang Mã vạch');
+      ui.codeFormat = ui.codeFormat === 'barcode' ? 'qr' : 'barcode';
+      rebuildSyncPages();
+      renderWatch();
+    }
     function qrToggleMode() {
       if (!syncBaseUrl) return;
       ui.qrMode = ui.qrMode === 'url' ? 'compact' : 'url';
@@ -2175,7 +2338,7 @@
       records = [...samples, ...records];
       persistAll();
       navigate('history');
-      showToast('Đã nạp 4 buổi Toán 8 - Nhất Ý (120p) — bấm "XUẤT QR ĐỒNG BỘ (4)" trong Số buổi dạy!');
+      showToast('Đã nạp 4 buổi Toán 8 - Nhất Ý (120p) — bấm "XUẤT MÃ ĐỒNG BỘ (4)" trong Số buổi dạy!');
     }
 
     function resetAllData() {
@@ -2213,21 +2376,26 @@
       const bCopy = document.getElementById('btnCopyQr');
 
       if (!qrText) {
-        box.textContent = 'Không xuất QR lẻ từng buổi. Hãy Check-in → Check-out chốt 1 hoặc nhiều buổi, sau đó bấm nút màu vàng "Xuất QR" trên màn hình chính hoặc Sổ buổi dạy.';
-        stPill.textContent = 'Chưa mở màn hình QR';
+        box.textContent = 'Hãy Check-in → Check-out chốt buổi học (hoặc nạp 4 buổi mẫu), sau đó vào "Số buổi dạy" → bấm "XUẤT MÃ ĐỒNG BỘ" để hiện Mã vạch Code-128 dọc (bạn có thể chĩa camera điện thoại quét trực tiếp ngay trên màn hình máy tính).';
+        stPill.textContent = 'Chưa mở màn hình xuất mã';
         stPill.className = 'meta-pill';
         lenPill.textContent = '0 ký tự';
-        modePill.textContent = 'Chế độ: QR Gọn';
+        modePill.textContent = 'Định dạng: Mã vạch dọc';
         dot.classList.remove('show');
         bScan.disabled = bWeb.disabled = bCopy.disabled = true;
         return;
       }
 
+      const isBc = ui.codeFormat === 'barcode';
       box.textContent = qrText;
-      stPill.textContent = `Đang phát gộp ${batch ? batch.length : 1} buổi`;
+      stPill.textContent = isBc
+        ? `Đang phát Mã vạch 18 số (${ui.qrPageIdx + 1}/${ui.qrPages.length})`
+        : `Đang phát QR gộp ${batch ? batch.length : 1} buổi`;
       stPill.className = 'meta-pill ok';
-      lenPill.textContent = `${qrText.length} ký tự ASCII`;
-      modePill.textContent = ui.qrMode === 'url' ? 'Chế độ: QR Link' : 'Chế độ: QR Gọn';
+      lenPill.textContent = isBc ? '18 chữ số Code-128C' : `${qrText.length} ký tự ASCII`;
+      modePill.textContent = isBc
+        ? 'Định dạng: Mã vạch dọc'
+        : (ui.qrMode === 'url' ? 'Định dạng: QR Link' : 'Định dạng: QR Gộp');
       dot.classList.add('show');
       bScan.disabled = bWeb.disabled = bCopy.disabled = false;
     }

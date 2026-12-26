@@ -23,6 +23,8 @@ import {
   base64UrlToUtf8,
   encodeSingleQr,
   encodeBatchQr,
+  encodeBarcode18,
+  decodeBarcode18,
   chunkRecordsForQr,
   buildQrContent,
   decodeQrContent,
@@ -340,4 +342,105 @@ test('Web Scanner index.html JS parses cleanly and decodes ST1 + STB1 accurately
   assert.equal(decoded[1].className, 'Toán 8 - Nhất Ý')
   assert.equal(decoded[1].extraMin, 30)
   assert.equal(decoded[1].totalFee, 260000) // 200000 + 30 * 2000
+
+  // Cross-check 18-digit Code-128 barcode decoding in Web Scanner
+  const bc1 = encodeBarcode18(r1)
+  assert.match(bc1, /^88\d{16}$/)
+  const decBc = sandbox.decodeQrContent(bc1)
+  assert.equal(decBc.length, 1)
+  assert.equal(decBc[0].classId, 'T8NY')
+  assert.equal(decBc[0].className, 'Toán 8 - Nhất Ý')
+  assert.equal(decBc[0].baseMin, 120)
+  assert.equal(decBc[0].extraMin, 15)
+  assert.equal(decBc[0].totalMin, 135)
+  assert.equal(decBc[0].totalFee, 230000)
+  assert.equal(decBc[0].bandNote, 'Dạy lố giờ')
+})
+
+test('Code-128 18-digit barcode codec stays 100% compatible across Band, Apps Script, and Simulator', () => {
+  const dt1 = new Date(2026, 11, 27, 18, 30, 0, 0)
+  const startTs1 = Math.floor(dt1.getTime() / 1000)
+  const recPos = createLessonRecord({
+    id: 'orig1',
+    classId: 'T8NY',
+    className: 'Toán 8 - Nhất Ý',
+    startTs: startTs1,
+    baseMin: 120,
+    actualMin: 135,
+    extraMin: 15,
+    status: 'normal',
+    noteCode: 3
+  })
+
+  const bcPos = encodeBarcode18(recPos)
+  assert.equal(bcPos, '882612271830115327')
+  assert.ok(bcPos.length <= 20, 'Xiaomi Vela <barcode> requires <= 20 bytes')
+
+  const decCore = decodeBarcode18(bcPos)
+  assert.equal(decCore.id, 'bc_2612271830')
+  assert.equal(decCore.classId, 'T8NY')
+  assert.equal(decCore.className, 'Toán 8 - Nhất Ý')
+  assert.equal(decCore.startTs, startTs1)
+  assert.equal(decCore.baseMin, 120)
+  assert.equal(decCore.actualMin, 135)
+  assert.equal(decCore.extraMin, 15)
+  assert.equal(decCore.totalMin, 135)
+  assert.equal(decCore.noteCode, 3)
+
+  // Negative extra minutes (-15p -> eee = 085)
+  const recNeg = createLessonRecord({
+    id: 'orig2',
+    classId: 'T8NY',
+    className: 'Toán 8 - Nhất Ý',
+    startTs: startTs1,
+    baseMin: 120,
+    actualMin: 105,
+    extraMin: -15,
+    status: 'normal',
+    noteCode: 0
+  })
+  const bcNeg = encodeBarcode18(recNeg)
+  assert.equal(bcNeg, '882612271830085021')
+  const decNeg = decodeQrContent(bcNeg)
+  assert.equal(decNeg.length, 1)
+  assert.equal(decNeg[0].extraMin, -15)
+  assert.equal(decNeg[0].totalMin, 105)
+  assert.equal(decNeg[0].actualMin, 105)
+
+  // Verify Google Apps Script Code.gs decodes the exact same 18-digit barcode
+  const gsPath = path.resolve(__dirname, '../../google-sheets/Code.gs')
+  const gsCode = fs.readFileSync(gsPath, 'utf8')
+  const gsSandbox = {
+    Utilities: {
+      newBlob(bytes) {
+        return { getDataAsString: () => Buffer.from(bytes).toString('utf8') }
+      }
+    }
+  }
+  vm.runInNewContext(gsCode, gsSandbox)
+  const decGas = gsSandbox.decodeQrPayload(bcPos)
+  assert.equal(decGas.length, 1)
+  assert.equal(decGas[0].id, 'bc_2612271830')
+  assert.equal(decGas[0].classId, 'T8NY')
+  assert.equal(decGas[0].className, 'Toán 8 - Nhất Ý')
+  assert.equal(decGas[0].extraMin, 15)
+  assert.equal(decGas[0].totalMin, 135)
+  assert.equal(decGas[0].bandNote, 'Ôn thi / Kiểm tra')
+
+  // Verify Simulator Code-128C ISO/IEC 15417 pattern table integrity (107 entries, parity & uniqueness)
+  const simHtml = fs.readFileSync(path.resolve(__dirname, '../../simulator/index.html'), 'utf8')
+  const patMatch = simHtml.match(/const CODE128_PATTERNS = \[([\s\S]*?)\];/)
+  assert.ok(patMatch, 'Expected CODE128_PATTERNS table in simulator/index.html')
+  const patterns = [...patMatch[1].matchAll(/'(\d+)'/g)].map(m => m[1])
+  assert.equal(patterns.length, 107)
+  const uniq = new Set(patterns)
+  assert.equal(uniq.size, 107, 'All 107 Code-128 patterns must be unique')
+  for (let i = 0; i < 106; i++) {
+    const p = patterns[i]
+    assert.equal(p.length, 6, `Pattern ${i} must have 6 elements`)
+    const nums = [...p].map(Number)
+    assert.equal(nums.reduce((a, b) => a + b, 0), 11, `Pattern ${i} must total 11 modules`)
+    assert.equal((nums[0] + nums[2] + nums[4]) % 2, 0, `Pattern ${i} bar parity must be even`)
+  }
+  assert.equal(patterns[106], '2331112')
 })

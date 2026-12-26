@@ -1,12 +1,12 @@
-# Sổ Tay Dạy Thêm — Xiaomi Smart Band 11 + QR + Google Sheets (v1.4)
+# Sổ Tay Dạy Thêm — Xiaomi Smart Band 11 + Mã vạch Code-128 / QR + Google Sheets (v1.5)
 
 Ứng dụng **Sổ Tay Dạy Thêm** thiết kế tối giản theo chuẩn **UI/UX Pro Max** cho **Xiaomi Smart Band 11 (Xiaomi Vela OS / HyperOS 4)** — cấu hình sẵn lớp **`Toán 8 - Nhất Ý`** (chuẩn **120 phút/buổi**):
 
 - **Màn hình chính 2 nút lớn siêu gọn:** **`Check-in`** *(tự chuyển thành **`Check-out`** kèm đồng hồ đếm giờ khi đang dạy)* và **`Số buổi dạy`**.
 - **Check-in siêu tiết kiệm pin:** Lưu mốc giờ vào (`startTs`) bền vững vào `@system.storage`, hỗ trợ **`Thoát tiết kiệm pin`** (`app.terminate()`) hoặc tắt màn hình AMOLED (0% hao pin nền). Chỉ chốt buổi khi bấm **`CHECK-OUT`**.
 - **Ghi chú cộng thêm phút:** Màn hình riêng thoáng rộng với 2 nút `-5p / +5p` lớn, tự gợi ý số phút dạy lố so với chuẩn `120p`, và chọn nhanh nhãn ghi chú (*Dạy lố, Bù giờ, Ôn thi, Chữa bài, HS muộn, Phụ đạo*).
-- **Xuất QR đồng bộ gộp (không xuất QR lẻ từng buổi):** Trong **`Số buổi dạy`** bấm **`XUẤT QR ĐỒNG BỘ`** để gom các buổi chưa sync (tối đa 3 buổi/trang QR, tự tăng sáng & giữ màn hình sáng khi quét).
-- **Web Quét QR di động (UI Pro PWA) & Google Sheets:** Quét trực tiếp bằng Camera iPhone/Android (chống trùng lặp theo `Record ID`), tự tính học phí + phụ thu cộng giờ và tổng hợp theo tháng trong 3 trang tính **`SoDayThem`**, **`TongHopThang`**, **`DanhMucLop`**.
+- **Xuất Mã vạch Code-128 dọc siêu nét (mặc định v1.5) + đổi sang QR gộp:** Trong **`Số buổi dạy`** bấm **`XUẤT MÃ ĐỒNG BỘ`** để hiển thị **Mã vạch Code-128 dọc** (18 chữ số nén chuẩn Code-128C chạy dọc theo chiều cao 520px AMOLED, giảm sáng chống lóa 150/255 để camera bắt cực nhanh, có kèm 18 số bên dưới làm phương án nhập tay dự phòng và nút đổi sang **QR gộp**).
+- **Web Scanner di động (UI Pro PWA) & Google Sheets:** Quét trực tiếp cả **Mã vạch Code-128** lẫn **QR** bằng Camera iPhone/Android (hỗ trợ native `BarcodeDetector`, zoom `1×/2×/3×`, tự động lấy nét liên tục, đổi ống kính, chống trùng lặp theo `Record ID`), tự tính học phí + phụ thu cộng giờ và tổng hợp theo tháng trong 3 trang tính **`SoDayThem`**, **`TongHopThang`**, **`DanhMucLop`**.
 
 ---
 
@@ -24,10 +24,10 @@ MiBand11-SoTayDayThem/
 ├── band-quickapp/                    # App Xiaomi Vela QuickApp (.rpk) cho Mi Band 11
 │   ├── package.json                  # Build bằng aiot-toolkit ^2.0.5
 │   ├── src/
-│   │   ├── manifest.json             # com.band11.sotaydaythem (v1.4.0)
-│   │   ├── common/                   # appConfig, tutorCore, qrCodec, tutorStore, hapticHelper, screenProfile
-│   │   └── pages/                    # home, session, finish, qr, history, detail
-│   └── tests/quickapp.test.js        # 8 unit tests (kiểm tra chéo Band ↔ Web ↔ Apps Script)
+│   │   ├── manifest.json             # com.band11.sotaydaythem (v1.5.0)
+│   │   ├── common/                   # appConfig, tutorCore, qrCodec (Code-128 + QR), tutorStore, hapticHelper, screenProfile
+│   │   └── pages/                    # home, session, finish, qr (Mã vạch dọc + QR), history, detail
+│   └── tests/quickapp.test.js        # 9 unit tests (kiểm tra chéo Band ↔ Web ↔ Apps Script ↔ Simulator)
 ├── web-scanner/                      # Web App Quét QR di động (UI Pro PWA, Sáng/Tối, 100% SVG)
 │   ├── index.html
 │   ├── manifest.webmanifest

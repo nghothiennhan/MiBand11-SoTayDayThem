@@ -3,16 +3,19 @@
 // on Mi Band 11 LVGL QR renderer and safe inside URL query strings without double-encoding!
 
 import {
+  DEFAULT_CLASSES,
   statusCode,
   statusFromCode,
   normalizeNoteCode,
   clampExtraMin,
-  createLessonRecord
+  createLessonRecord,
+  pad2
 } from './tutorCore.js'
 
 const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 export const MAX_BATCH_QR_ITEMS = 3
 export const MAX_BATCH_QR_CHARS = 168
+export const BARCODE_PREFIX = '88'
 
 export function utf8ToBase64Url(str) {
   const text = String(str || '')
@@ -193,9 +196,67 @@ export function decodeRecordBody(body) {
   })
 }
 
+export function encodeBarcode18(rec) {
+  const startTs = Math.max(0, Math.floor(Number(rec.startTs || 0)))
+  const d = new Date(startTs * 1000)
+  const yy = pad2(d.getFullYear() % 100)
+  const mm = pad2(d.getMonth() + 1)
+  const dd = pad2(d.getDate())
+  const hh = pad2(d.getHours())
+  const mi = pad2(d.getMinutes())
+  const extraShifted = Math.max(0, Math.min(999, clampExtraMin(rec.extraMin || 0) + 100))
+  const eee = ('000' + String(extraShifted)).slice(-3)
+  const n = String(normalizeNoteCode(rec.noteCode || 0))
+  const actual5 = Math.max(0, Math.min(99, Math.round(Number(rec.actualMin || rec.baseMin || 120) / 5)))
+  const aa = pad2(actual5)
+  // 18 pure digits (<= 20 bytes limit of Xiaomi Vela <barcode>, packs into 9 Code-128C digit pairs!)
+  return `${BARCODE_PREFIX}${yy}${mm}${dd}${hh}${mi}${eee}${n}${aa}`
+}
+
+export function decodeBarcode18(rawInput, defaultClass) {
+  const raw = String(rawInput || '').trim()
+  if (!/^88\d{16}$/.test(raw)) return null
+  const yy = parseInt(raw.slice(2, 4), 10)
+  const mo = parseInt(raw.slice(4, 6), 10)
+  const dd = parseInt(raw.slice(6, 8), 10)
+  const hh = parseInt(raw.slice(8, 10), 10)
+  const mi = parseInt(raw.slice(10, 12), 10)
+  const eee = parseInt(raw.slice(12, 15), 10)
+  const noteCode = normalizeNoteCode(parseInt(raw.slice(15, 16), 10))
+  const aa = parseInt(raw.slice(16, 18), 10)
+  if (mo < 1 || mo > 12 || dd < 1 || dd > 31 || hh > 23 || mi > 59) return null
+
+  const dt = new Date(2000 + yy, mo - 1, dd, hh, mi, 0, 0)
+  const startTs = Math.floor(dt.getTime() / 1000)
+  const cls = defaultClass || DEFAULT_CLASSES[0]
+  const baseMin = Number(cls.durationMin || 120)
+  const extraMin = clampExtraMin(eee - 100)
+  const actualMin = Math.max(5, aa * 5)
+  const id = `bc_${raw.slice(2, 12)}`
+
+  return createLessonRecord({
+    id,
+    classId: cls.id,
+    className: cls.name,
+    startTs,
+    endTs: startTs + actualMin * 60,
+    baseMin,
+    actualMin,
+    extraMin,
+    status: 'normal',
+    noteCode,
+    synced: 0
+  })
+}
+
 export function decodeQrContent(rawInput) {
   let raw = String(rawInput || '').trim()
   if (!raw) return []
+
+  if (/^88\d{16}$/.test(raw)) {
+    const rec = decodeBarcode18(raw)
+    return rec ? [rec] : []
+  }
 
   // Extract ?p=... if scanned from QR Link mode
   if (raw.indexOf('http://') === 0 || raw.indexOf('https://') === 0) {

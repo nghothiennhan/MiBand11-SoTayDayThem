@@ -20,7 +20,7 @@
         <text class="btn-title txt-white" onclick="openHistory">Số buổi dạy</text>
         <text class="btn-sub txt-muted" onclick="openHistory">{{ historySubText }}</text>
         <div class="pending-badge" if="{{ pendingCount > 0 }}" onclick="openHistory">
-          <text class="pending-badge-text" onclick="openHistory">{{ pendingCount }} buổi chờ QR</text>
+          <text class="pending-badge-text" onclick="openHistory">{{ pendingCount }} buổi chờ sync</text>
         </div>
       </div>
     </div>

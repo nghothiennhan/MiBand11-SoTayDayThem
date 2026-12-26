@@ -1,9 +1,9 @@
 /**
- * Sổ Tay Dạy Thêm — Google Apps Script đồng bộ QR gộp từ Xiaomi Smart Band 11 (v1.2)
+ * Sổ Tay Dạy Thêm — Google Apps Script đồng bộ Mã vạch Code-128 & QR từ Xiaomi Smart Band 11 (v1.5)
  *
  * Hỗ trợ CẢ 2 CÁCH quét:
- * 1. Quét bằng Web Scanner (web-scanner/index.html) → gửi JSON qua doPost().
- * 2. Quét trực tiếp bằng Camera mặc định của iPhone/Android (chế độ QR Link ?p=STB1!...)
+ * 1. Quét Mã vạch Code-128 (18 chữ số 88...) hoặc mã QR bằng Web Scanner → gửi JSON qua doPost().
+ * 2. Quét trực tiếp bằng Camera mặc định của iPhone/Android (chế độ link ?p=88... hoặc ?p=STB1!...)
  *    → doGet() tự động giải mã, ghi ngay vào Google Sheet và hiện trang xác nhận + ô thêm ghi chú!
  */
 
@@ -357,8 +357,47 @@ function normalizeIncomingRecord(raw, classMap, defaultSource) {
   };
 }
 
+function decodeBarcode18(rawInput) {
+  const raw = String(rawInput || '').trim();
+  if (!/^88\d{16}$/.test(raw)) return null;
+  const yy = parseInt(raw.slice(2, 4), 10);
+  const mo = parseInt(raw.slice(4, 6), 10);
+  const dd = parseInt(raw.slice(6, 8), 10);
+  const hh = parseInt(raw.slice(8, 10), 10);
+  const mi = parseInt(raw.slice(10, 12), 10);
+  const eee = parseInt(raw.slice(12, 15), 10);
+  const noteIdx = Math.max(0, Math.min(NOTE_TAGS.length - 1, parseInt(raw.slice(15, 16), 10) || 0));
+  const aa = parseInt(raw.slice(16, 18), 10);
+  if (mo < 1 || mo > 12 || dd < 1 || dd > 31 || hh > 23 || mi > 59) return null;
+
+  const dt = new Date(2000 + yy, mo - 1, dd, hh, mi, 0, 0);
+  const startTs = Math.floor(dt.getTime() / 1000);
+  const cls = DEFAULT_CLASS_ROWS[0] || ['T8NY', 'Toán 8 - Nhất Ý', 120, 200000, 2000];
+  const baseMin = Number(cls[2] || 120);
+  const extraMin = Math.max(-60, Math.min(180, eee - 100));
+  const actualMin = Math.max(5, aa * 5);
+
+  return {
+    id: 'bc_' + raw.slice(2, 12),
+    classId: cls[0],
+    className: cls[1],
+    startTs: startTs,
+    endTs: startTs + actualMin * 60,
+    baseMin: baseMin,
+    actualMin: actualMin,
+    extraMin: extraMin,
+    totalMin: Math.max(0, baseMin + extraMin),
+    bandNote: NOTE_TAGS[noteIdx] || '',
+    detailNote: ''
+  };
+}
+
 function decodeQrPayload(rawInput) {
   const raw = String(rawInput || '').trim();
+  if (/^88\d{16}$/.test(raw)) {
+    const rec = decodeBarcode18(raw);
+    return rec ? [rec] : [];
+  }
   if (raw.indexOf('ST1~') === 0) {
     const rec = decodeRecordBody(raw.slice(4));
     return rec ? [rec] : [];
@@ -474,7 +513,7 @@ function readClassCatalogMap() {
     map[code] = {
       id: code,
       name: String(rows[i][1] || code).trim(),
-      durationMin: Number(rows[i][2] || 90),
+      durationMin: Number(rows[i][2] || 120),
       feePerSession: Number(rows[i][3] || 0),
       extraRatePerMin: Number(rows[i][4] || 0)
     };

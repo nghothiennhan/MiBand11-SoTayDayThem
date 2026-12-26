@@ -20,7 +20,7 @@
         </div>
       </div>
       <div class="batch-btn" if="{{ pendingCount > 0 }}" onclick="openSyncQr">
-        <text class="batch-btn-text" onclick="openSyncQr">XUẤT QR ĐỒNG BỘ ({{ pendingCount }})</text>
+        <text class="batch-btn-text" onclick="openSyncQr">XUẤT MÃ ĐỒNG BỘ ({{ pendingCount }})</text>
       </div>
     </div>
 

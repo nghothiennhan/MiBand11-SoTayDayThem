@@ -219,17 +219,51 @@
       color: var(--text-secondary);
     }
 
-    /* CAMERA VIEWFINDER */
+    /* CAMERA VIEWFINDER & CONTROLS */
     .scanner-stage {
       border-radius: 16px;
       overflow: hidden;
       background: #0B1120;
       border: 1px solid var(--border);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: none;
     }
     .scanner-stage.active { display: block; }
     #qr-reader { width: 100%; }
+
+    .cam-controls {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .cam-controls.active { display: flex; }
+
+    .zoom-pills { display: inline-flex; gap: 4px; }
+    .zpill {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      height: 34px;
+      min-width: 42px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .zpill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
 
     /* BUTTONS (>=44px touch targets) */
     .btn-stack { display: flex; flex-direction: column; gap: 10px; }
@@ -625,7 +659,7 @@
       </div>
       <div style="min-width:0;">
         <h1>Sổ Tay Dạy Thêm</h1>
-        <p>Quét QR Mi Band 11 → Google Sheets</p>
+        <p>Quét Mã vạch & QR Mi Band 11 → Google Sheets</p>
       </div>
     </div>
 
@@ -652,7 +686,7 @@
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
               <circle cx="12" cy="13" r="4"></circle>
             </svg>
-            <span>Quét mã QR từ Mi Band 11</span>
+            <span>Quét Mã vạch / QR từ Mi Band 11</span>
           </h2>
           <span id="camState" class="sub-badge">Sẵn sàng</span>
         </div>
@@ -661,13 +695,26 @@
           <div id="qr-reader"></div>
         </div>
 
+        <div id="camControls" class="cam-controls">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">Zoom:</span>
+            <div class="zoom-pills">
+              <button class="zpill" data-z="1" onclick="setCamZoom(1, this)">1×</button>
+              <button class="zpill active" data-z="2" onclick="setCamZoom(2, this)">2×</button>
+              <button class="zpill" data-z="3" onclick="setCamZoom(3, this)">3×</button>
+            </div>
+          </div>
+          <button id="btnSwitchCam" class="btn btn-sm" style="display:none;" onclick="switchCameraLens()">Đổi ống kính</button>
+          <span style="width:100%;font-size:11px;color:var(--text-secondary);">Mẹo: Giữ điện thoại cách Mi Band ~15cm để camera lấy nét sắc nét nhất.</span>
+        </div>
+
         <div class="btn-stack">
           <button id="btnToggleCam" class="btn btn-primary btn-full" onclick="toggleCamera()">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"></path>
               <line x1="7" y1="12" x2="17" y2="12"></line>
             </svg>
-            <span id="btnCamLabel">Bật Camera quét QR</span>
+            <span id="btnCamLabel">Bật Camera quét Mã vạch / QR</span>
           </button>
 
           <label class="btn-label btn-soft-sky btn-full" for="qrFileInput">
@@ -676,7 +723,7 @@
               <circle cx="8.5" cy="8.5" r="1.5"></circle>
               <polyline points="21 15 16 10 5 21"></polyline>
             </svg>
-            <span>Chụp hoặc chọn ảnh mã QR</span>
+            <span>Chụp hoặc chọn ảnh Mã vạch / QR</span>
           </label>
           <input id="qrFileInput" class="hidden-input" type="file" accept="image/*" capture="environment" onchange="scanFromImageFile(this)">
         </div>
@@ -726,7 +773,7 @@
               <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
               <rect x="8" y="2" width="8" height="4" rx="1"></rect>
             </svg>
-            <span>Nhập hoặc dán chuỗi QR dự phòng</span>
+            <span>Nhập 18 số Mã vạch hoặc dán chuỗi QR</span>
           </span>
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 12 15 18 9"></polyline>
@@ -734,12 +781,12 @@
         </summary>
         <div class="accordion-body">
           <div class="field">
-            <label for="manualQrInput">Chuỗi mã QR (ST1~... hoặc STB1!...)</label>
-            <input id="manualQrInput" type="text" placeholder="Dán chuỗi QR hoặc link ?p=...">
+            <label for="manualQrInput">Nhập 18 chữ số dưới mã vạch (88...) hoặc chuỗi QR</label>
+            <input id="manualQrInput" type="text" inputmode="text" placeholder="VD: 882612271800115127 hoặc ST1~...">
           </div>
           <div class="btn-row">
             <button class="btn btn-flex" onclick="handleManualQr()">Giải mã</button>
-            <button class="btn btn-soft-sky" onclick="loadDemoQr()">Thử mã mẫu</button>
+            <button class="btn btn-soft-sky" onclick="loadDemoQr()">Thử mã vạch mẫu</button>
           </div>
         </div>
       </details>
@@ -1002,9 +1049,51 @@
       });
     }
 
+    function decodeBarcode18(rawInput) {
+      const raw = String(rawInput || '').trim();
+      if (!/^88\d{16}$/.test(raw)) return null;
+      const yy = parseInt(raw.slice(2, 4), 10);
+      const mo = parseInt(raw.slice(4, 6), 10);
+      const dd = parseInt(raw.slice(6, 8), 10);
+      const hh = parseInt(raw.slice(8, 10), 10);
+      const mi = parseInt(raw.slice(10, 12), 10);
+      const eee = parseInt(raw.slice(12, 15), 10);
+      const noteCode = Math.max(0, Math.min(NOTE_TAGS.length - 1, parseInt(raw.slice(15, 16), 10) || 0));
+      const aa = parseInt(raw.slice(16, 18), 10);
+      if (mo < 1 || mo > 12 || dd < 1 || dd > 31 || hh > 23 || mi > 59) return null;
+
+      const dt = new Date(2000 + yy, mo - 1, dd, hh, mi, 0, 0);
+      const startTs = Math.floor(dt.getTime() / 1000);
+      const cls = catalog[0] || DEFAULT_CATALOG[0];
+      const baseMin = Number(cls.durationMin || 120);
+      const extraMin = Math.max(-60, Math.min(180, eee - 100));
+      const actualMin = Math.max(5, aa * 5);
+
+      return enrichRecord({
+        id: `bc_${raw.slice(2, 12)}`,
+        classId: cls.id,
+        className: cls.name,
+        startTs,
+        endTs: startTs + actualMin * 60,
+        baseMin,
+        actualMin,
+        extraMin,
+        totalMin: Math.max(0, baseMin + extraMin),
+        noteCode,
+        bandNote: (NOTE_TAGS[noteCode] || NOTE_TAGS[0]).label,
+        detailNote: '',
+        source: 'Mi Band 11 Barcode',
+        synced: false
+      });
+    }
+
     function decodeQrContent(rawInput) {
       let raw = String(rawInput || '').trim();
       if (!raw) return [];
+      if (/^88\d{16}$/.test(raw)) {
+        const bc = decodeBarcode18(raw);
+        return bc ? [bc] : [];
+      }
       if (raw.startsWith('http://') || raw.startsWith('https://')) {
         const m = raw.match(/[?&]p=([^&#]+)/);
         if (m && m[1]) {
@@ -1032,6 +1121,8 @@
     let previewRecords = [];
     let html5Qr = null;
     let cameraRunning = false;
+    let availableCameras = [];
+    let currentCamIdx = -1;
     let lastScanText = '';
     let lastScanAt = 0;
 
@@ -1119,6 +1210,84 @@
       applyTheme(next);
     }
 
+    function createScannerInstance() {
+      const formats = typeof Html5QrcodeSupportedFormats !== 'undefined'
+        ? [Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.QR_CODE]
+        : undefined;
+      return new Html5Qrcode('qr-reader', {
+        formatsToSupport: formats,
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+        verbose: false
+      });
+    }
+
+    async function applySafeZoomAndFocus(desiredZoom) {
+      if (!html5Qr || !cameraRunning) return;
+      try {
+        const caps = html5Qr.getRunningTrackCapabilities ? html5Qr.getRunningTrackCapabilities() : {};
+        const adv = [];
+        if (caps && caps.zoom) {
+          const z = Math.min(Math.max(desiredZoom, caps.zoom.min || 1), caps.zoom.max || desiredZoom);
+          adv.push({ zoom: z });
+        }
+        if (caps && Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+          adv.push({ focusMode: 'continuous' });
+        }
+        if (adv.length && html5Qr.applyVideoConstraints) {
+          await html5Qr.applyVideoConstraints({ advanced: adv });
+        }
+      } catch (_) {}
+    }
+
+    async function setCamZoom(level, btn) {
+      document.querySelectorAll('.zpill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      await applySafeZoomAndFocus(level);
+    }
+
+    async function switchCameraLens() {
+      if (availableCameras.length < 2) return;
+      currentCamIdx = (currentCamIdx + 1) % availableCameras.length;
+      await stopCamera();
+      await startCameraWithTarget(availableCameras[currentCamIdx].id);
+    }
+
+    async function startCameraWithTarget(cameraIdOrConfig) {
+      document.getElementById('scannerStage').classList.add('active');
+      document.getElementById('camState').textContent = 'Đang mở...';
+
+      try {
+        if (!html5Qr) html5Qr = createScannerInstance();
+        const scanConfig = {
+          fps: 12,
+          qrbox: function (viewW, viewH) {
+            return {
+              width: Math.max(200, Math.floor(viewW * 0.88)),
+              height: Math.max(150, Math.floor(viewH * 0.68))
+            };
+          }
+        };
+
+        await html5Qr.start(cameraIdOrConfig, scanConfig, onQrDecoded, () => {});
+        cameraRunning = true;
+        document.getElementById('btnCamLabel').textContent = 'Tắt Camera';
+        document.getElementById('camState').textContent = 'Đang quét...';
+        document.getElementById('camControls').classList.add('active');
+
+        setTimeout(() => { applySafeZoomAndFocus(2.0); }, 700);
+      } catch (err) {
+        document.getElementById('scannerStage').classList.remove('active');
+        document.getElementById('camControls').classList.remove('active');
+        const name = (err && err.name) ? err.name : String(err || '');
+        document.getElementById('camState').textContent = 'Lỗi camera';
+        if (name.includes('NotAllowed')) {
+          showToast('Bạn chưa cấp quyền Camera cho trình duyệt. Hãy bật quyền Camera rồi thử lại.', true);
+        } else {
+          showToast('Không mở được camera live (' + name + '). Hãy dùng nút "Chụp hoặc chọn ảnh"!', true);
+        }
+      }
+    }
+
     // CAMERA SCANNER
     async function toggleCamera() {
       if (cameraRunning) {
@@ -1126,28 +1295,26 @@
         return;
       }
       if (typeof Html5Qrcode === 'undefined') {
-        showToast('Không tải được thư viện camera. Hãy dùng nút Chụp/Chọn ảnh QR.', true);
+        showToast('Không tải được thư viện camera. Hãy kiểm tra mạng hoặc nhập 18 số mã vạch.', true);
         return;
       }
-      document.getElementById('scannerStage').classList.add('active');
-      document.getElementById('camState').textContent = 'Đang mở...';
 
       try {
-        if (!html5Qr) html5Qr = new Html5Qrcode('qr-reader');
-        await html5Qr.start(
-          { facingMode: 'environment' },
-          { fps: 12, qrbox: { width: 240, height: 240 }, aspectRatio: 1.0 },
-          onQrDecoded,
-          () => {}
-        );
-        cameraRunning = true;
-        document.getElementById('btnCamLabel').textContent = 'Tắt Camera';
-        document.getElementById('camState').textContent = 'Đang quét...';
-      } catch (_) {
-        document.getElementById('scannerStage').classList.remove('active');
-        document.getElementById('camState').textContent = 'Cần HTTPS';
-        showToast('Trình duyệt chặn camera live (cần HTTPS). Dùng nút "Chụp hoặc chọn ảnh mã QR" nhé!', true);
-      }
+        const cams = await Html5Qrcode.getCameras();
+        if (Array.isArray(cams) && cams.length > 0) {
+          availableCameras = cams;
+          document.getElementById('btnSwitchCam').style.display = cams.length > 1 ? 'inline-flex' : 'none';
+          if (currentCamIdx < 0) {
+            const backIdx = cams.findIndex(c => /back|rear|environment|sau/i.test(c.label || ''));
+            currentCamIdx = backIdx >= 0 ? backIdx : cams.length - 1;
+          }
+        }
+      } catch (_) {}
+
+      const target = (availableCameras.length > 0 && currentCamIdx >= 0)
+        ? availableCameras[currentCamIdx].id
+        : { facingMode: { ideal: 'environment' } };
+      await startCameraWithTarget(target);
     }
 
     async function stopCamera() {
@@ -1156,7 +1323,8 @@
       }
       cameraRunning = false;
       document.getElementById('scannerStage').classList.remove('active');
-      document.getElementById('btnCamLabel').textContent = 'Bật Camera quét QR';
+      document.getElementById('camControls').classList.remove('active');
+      document.getElementById('btnCamLabel').textContent = 'Bật Camera quét Mã vạch / QR';
       document.getElementById('camState').textContent = 'Sẵn sàng';
     }
 
@@ -1164,16 +1332,16 @@
       const file = input.files && input.files[0];
       if (!file) return;
       if (typeof Html5Qrcode === 'undefined') {
-        showToast('Chưa tải được thư viện giải mã QR.', true);
+        showToast('Chưa tải được thư viện giải mã.', true);
         return;
       }
       try {
         await stopCamera();
-        const scanner = new Html5Qrcode('qr-reader');
+        const scanner = createScannerInstance();
         const decoded = await scanner.scanFile(file, false);
         onQrDecoded(decoded);
       } catch (_) {
-        showToast('Không nhận diện được mã QR trong ảnh. Hãy chụp gần và rõ hơn.', true);
+        showToast('Chưa đọc được Mã vạch/QR trong ảnh. Chụp gần hơn hoặc nhập 18 số bên dưới nhé!', true);
       } finally {
         input.value = '';
       }
@@ -1203,17 +1371,20 @@
 
       const records = decodeQrContent(decodedText);
       if (records.length === 0) {
-        showToast('Mã QR không đúng định dạng Sổ Tay Dạy Thêm.', true);
+        showToast('Mã không đúng định dạng Sổ Tay Dạy Thêm (88... hoặc ST1/STB1).', true);
         return;
       }
 
       playBeep();
-      stopCamera();
-      previewRecords = records;
+      // Merge scanned sessions into preview queue so multi-barcode scanning accumulates cleanly
+      const map = new Map(previewRecords.map(r => [r.id, r]));
+      records.forEach(r => map.set(r.id, r));
+      previewRecords = Array.from(map.values());
       renderPreview();
-      showToast(`Đã đọc ${records.length} buổi học từ Mi Band 11`);
+      showToast(`Đã quét ${records.length} buổi (Tổng chờ đồng bộ: ${previewRecords.length} buổi)`);
 
       if (settings.autoSync && settings.gasUrl) {
+        stopCamera();
         syncPreviewRecords();
       }
     }
@@ -1221,16 +1392,15 @@
     function handleManualQr() {
       const raw = document.getElementById('manualQrInput').value.trim();
       if (!raw) {
-        showToast('Vui lòng dán chuỗi QR trước.', true);
+        showToast('Vui lòng nhập 18 số mã vạch hoặc dán chuỗi QR trước.', true);
         return;
       }
       onQrDecoded(raw);
     }
 
     function loadDemoQr() {
-      const nowSec = Math.floor(Date.now() / 1000) - 8100;
-      const ts36 = nowSec.toString(36);
-      const demo = `ST1~${ts36}dm1~T8NY~${ts36}~120~135~15~N~1~${utf8ToBase64Url('Toán 8 - Nhất Ý')}`;
+      const d = new Date(Date.now() - 8100 * 1000);
+      const demo = `88${pad2(d.getFullYear() % 100)}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}${pad2(d.getHours())}${pad2(d.getMinutes())}115127`;
       document.getElementById('manualQrInput').value = demo;
       onQrDecoded(demo);
     }
