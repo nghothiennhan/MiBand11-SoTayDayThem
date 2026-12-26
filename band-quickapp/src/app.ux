@@ -1,0 +1,10 @@
+<script>
+export default {
+  onCreate() {
+    console.info('SoTayDayThem QuickApp created')
+  },
+  onDestroy() {
+    console.info('SoTayDayThem QuickApp destroyed')
+  }
+}
+</script>

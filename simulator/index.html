@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Band 11 Studio — Sổ Tay Dạy Thêm (v1.4)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="./qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-muted: #F1F5F9;
+      --surface-hover: #E2E8F0;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-secondary: #475569;
+      --text-tertiary: #64748B;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: #ECFDF5;
+      --primary-border: #A7F3D0;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --sky: #0284C7;
+      --sky-soft: #F0F9FF;
+      --sky-border: #BAE6FD;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --code-bg: #0F172A;
+      --code-text: #A7F3D0;
+      --scale: 1.42;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #090D16;
+      --surface: #111827;
+      --surface-muted: #1E293B;
+      --surface-hover: #283548;
+      --border: #243045;
+      --border-strong: #334155;
+      --text: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-tertiary: #64748B;
+      --primary: #10B981;
+      --primary-hover: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.14);
+      --primary-border: rgba(16, 185, 129, 0.35);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --sky: #38BDF8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --sky-border: rgba(56, 189, 248, 0.35);
+      --danger: #F87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --code-bg: #060A12;
+      --code-text: #6EE7B7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px 20px 40px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .icon { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; }
+    .icon-sm { width: 15px; height: 15px; }
+    .icon-lg { width: 20px; height: 20px; }
+
+    .navbar {
+      max-width: 1180px;
+      margin: 0 auto 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10B981, #047857);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .version-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .brand-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .icon-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+    .studio {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .studio { grid-template-columns: 1fr; gap: 24px; }
+    }
+
+    /* =========================================================================
+       LEFT STAGE: XIAOMI SMART BAND 11 (212 × 520 CAPSULE AMOLED)
+       ========================================================================= */
+    .watch-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 4px;
+    }
+
+    .watch-caption {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .caption-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+
+    .band-assembly {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+      transform: scale(var(--scale));
+      transform-origin: top center;
+      margin-bottom: calc((var(--scale) - 1) * 590px);
+      transition: transform 0.22s ease, margin-bottom 0.22s ease;
+    }
+
+    .band-assembly.vib-short { animation: hapticShort 0.16s linear; }
+    .band-assembly.vib-double { animation: hapticDouble 0.4s linear; }
+
+    @keyframes hapticShort {
+      0%, 100% { transform: scale(var(--scale)) translateX(0); }
+      25% { transform: scale(var(--scale)) translateX(-2.5px); }
+      75% { transform: scale(var(--scale)) translateX(2.5px); }
+    }
+
+    @keyframes hapticDouble {
+      0%, 100% { transform: scale(var(--scale)) translateX(0); }
+      14% { transform: scale(var(--scale)) translateX(-3px); }
+      28% { transform: scale(var(--scale)) translateX(3px); }
+      45%, 60% { transform: scale(var(--scale)) translateX(0); }
+      72% { transform: scale(var(--scale)) translateX(-3px); }
+      86% { transform: scale(var(--scale)) translateX(3px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .band-assembly.vib-short, .band-assembly.vib-double { animation: none; }
+      * { transition: none !important; }
+    }
+
+    .strap {
+      width: 136px;
+      height: 36px;
+      background: linear-gradient(90deg, #1E293B 0%, #334155 38%, #1E293B 75%, #0F172A 100%);
+      position: relative;
+      z-index: 1;
+    }
+    .strap-top { border-radius: 20px 20px 0 0; margin-bottom: -14px; }
+    .strap-bottom { border-radius: 0 0 20px 20px; margin-top: -14px; }
+
+    .band-chassis {
+      position: relative;
+      z-index: 2;
+      padding: 11px;
+      border-radius: 118px;
+      background: linear-gradient(145deg, #64748B 0%, #334155 20%, #1E293B 55%, #475569 85%, #94A3B8 100%);
+      box-shadow:
+        0 28px 60px -12px rgba(15, 23, 42, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.2),
+        inset 0 2px 3px rgba(255, 255, 255, 0.3),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.65);
+      transition: box-shadow 0.25s ease;
+    }
+
+    .band-chassis.qr-boost {
+      box-shadow:
+        0 28px 60px -12px rgba(15, 23, 42, 0.45),
+        0 0 0 3px rgba(16, 185, 129, 0.55),
+        0 0 34px rgba(16, 185, 129, 0.28);
+    }
+
+    .band-bezel { padding: 6px; border-radius: 110px; background: #030407; }
+
+    .band-screen-mask {
+      width: 212px;
+      height: 520px;
+      border-radius: 104px;
+      background: #000000;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .band-screen-mask::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 104px;
+      pointer-events: none;
+      background: linear-gradient(128deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 22%, transparent 42%);
+      z-index: 20;
+    }
+
+    .vela-viewport {
+      width: 192px;
+      height: 471px;
+      transform: scale(1.1041667);
+      transform-origin: top left;
+      background: #000000;
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       VELA QUICKAPP v1.2 SCREENS
+       ========================================================================= */
+    .v-root {
+      width: 192px;
+      height: 471px;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+      padding: 30px 8px 22px;
+    }
+
+    .v-root-qr { padding: 28px 6px 20px; }
+
+    .v-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .v-header-nav { display: flex; align-items: center; margin-bottom: 11px; flex-shrink: 0; }
+
+    .v-title {
+      color: #FFFFFF;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .v-title-sub { font-size: 19px; }
+
+    .v-back {
+      width: 34px;
+      height: 34px;
+      border-radius: 17px;
+      background: #18181B;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .v-back:hover { background: #27272A; }
+
+    .v-pill-amber {
+      background: #451A03;
+      color: #FBBF24;
+      border-radius: 13px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .v-pill-green {
+      background: #064E3B;
+      color: #34D399;
+      border-radius: 13px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .v-active-card {
+      width: 174px;
+      align-self: center;
+      background: #064E3B;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .v-pulse { width: 8px; height: 8px; border-radius: 4px; background: #4ADE80; margin-right: 6px; }
+
+    .v-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      scrollbar-width: none;
+      cursor: grab;
+    }
+    .v-scroll:active { cursor: grabbing; }
+    .v-scroll::-webkit-scrollbar { display: none; }
+
+    .v-class-card {
+      width: 174px;
+      background: #14161D;
+      border-radius: 18px;
+      padding: 13px 12px 13px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+    .v-class-card:hover { background: #1D212B; }
+
+    .v-accent-bar { width: 5px; height: 36px; border-radius: 3px; margin-right: 10px; flex-shrink: 0; }
+
+    .v-footer { margin-top: 8px; display: flex; justify-content: center; flex-shrink: 0; }
+
+    .v-home-btn {
+      width: 174px;
+      height: 122px;
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0 12px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .v-home-btn:hover { opacity: 0.92; }
+    .v-home-btn.checkin { background: #10B981; color: #000000; }
+    .v-home-btn.active { background: #064E3B; color: #FFFFFF; }
+    .v-home-btn.card { background: #14161D; color: #FFFFFF; }
+    .v-home-btn.card:hover { background: #1D212B; opacity: 1; }
+    .v-home-btn.qr-wait { background: #F59E0B; color: #000000; }
+
+    .v-cta {
+      width: 174px;
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .v-cta:hover { opacity: 0.92; }
+    .v-cta-emerald { height: 56px; background: #10B981; color: #000000; font-size: 17px; margin-bottom: 12px; }
+    .v-cta-red { height: 54px; background: #EF4444; color: #FFFFFF; font-size: 16px; margin-bottom: 12px; }
+    .v-cta-amber { height: 44px; background: #F59E0B; color: #000000; font-size: 14px; }
+    .v-cta-sky { height: 46px; background: #0F293A; color: #38BDF8; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .v-cta-sec { height: 44px; background: #1F2430; color: #F4F4F5; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .v-cta-subtle { height: 36px; background: transparent; color: #71717A; font-size: 13px; font-weight: 600; }
+    .v-cta-danger-soft { height: 42px; background: #2C0B0E; color: #FCA5A5; font-size: 13px; font-weight: 700; }
+
+    .v-hero-box {
+      width: 174px;
+      background: #14161D;
+      border-radius: 22px;
+      padding: 24px 12px;
+      text-align: center;
+      margin-bottom: 18px;
+      flex-shrink: 0;
+    }
+
+    .v-warn-box {
+      width: 174px;
+      background: #291808;
+      border-radius: 20px;
+      padding: 16px 12px;
+      text-align: center;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+
+    .v-timer-box {
+      width: 174px;
+      background: #0B241D;
+      border-radius: 20px;
+      padding: 16px 12px;
+      text-align: center;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    .v-progress-track {
+      width: 150px;
+      height: 7px;
+      border-radius: 4px;
+      background: #1F3D33;
+      margin: 0 auto 9px;
+      overflow: hidden;
+    }
+    .v-progress-fill {
+      height: 7px;
+      border-radius: 4px;
+      background: #10B981;
+      transition: width 0.3s ease, background-color 0.2s ease;
+    }
+    .v-progress-fill.over { background: #F59E0B; }
+
+    .v-stepper-card {
+      width: 174px;
+      background: #14161D;
+      border-radius: 20px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    .v-big-step-row { width: 150px; display: flex; justify-content: space-between; margin: 0 auto 9px; }
+    .v-big-step {
+      width: 71px;
+      height: 50px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .v-big-step.minus { background: #27272A; color: #FFFFFF; }
+    .v-big-step.plus { background: #064E3B; color: #34D399; }
+
+    .v-preset-row { width: 150px; display: flex; justify-content: space-between; margin: 0 auto; }
+    .v-preset {
+      width: 46px;
+      height: 36px;
+      border-radius: 12px;
+      background: #1F2430;
+      color: #D4D4D8;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .v-preset.amber { background: #451A03; color: #FBBF24; }
+
+    .v-note-row {
+      width: 174px;
+      height: 48px;
+      border-radius: 16px;
+      background: #14161D;
+      padding: 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .v-qr-frame {
+      width: 176px;
+      height: 176px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .v-qr-frame canvas { width: 160px !important; height: 160px !important; image-rendering: pixelated; }
+
+    .v-pager {
+      width: 174px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      flex-shrink: 0;
+    }
+    .v-pager-btn {
+      width: 64px;
+      height: 36px;
+      border-radius: 18px;
+      background: #1F2430;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .v-center-msg {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      color: #4ADE80;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+
+    /* Sleep & Watchface Battery-Saving Screens */
+    .v-sleep-screen {
+      width: 192px;
+      height: 471px;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .v-watchface {
+      width: 192px;
+      height: 471px;
+      background: radial-gradient(circle at 50% 32%, #0c1f1a 0%, #000000 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 46px 12px 34px;
+      text-align: center;
+    }
+
+    /* =========================================================================
+       RIGHT WORKSPACE: CLEAN TABBED STUDIO CARD
+       ========================================================================= */
+    .inspector-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 12px 14px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      height: 44px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); display: none; }
+    .live-dot.show { display: inline-block; }
+
+    .tab-body { padding: 24px; display: none; }
+    .tab-body.active { display: block; }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
+      margin: 0 0 12px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 600px) { .telemetry-grid { grid-template-columns: 1fr; } }
+
+    .tele-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .tele-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .tele-val { font-size: 14px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .tele-val.bright { color: var(--amber); }
+    .tele-val.ok { color: var(--primary); }
+    .tele-val.sky { color: var(--sky); }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 600px) { .scenario-grid { grid-template-columns: 1fr; } }
+
+    .scenario-btn {
+      text-align: left;
+      padding: 14px 16px;
+      min-height: 68px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .scenario-btn:hover { background: var(--surface-muted); border-color: var(--border-strong); }
+
+    .scenario-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ico-emerald { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .ico-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .ico-sky { background: var(--sky-soft); color: var(--sky); border: 1px solid var(--sky-border); }
+
+    .scenario-title { display: block; font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .scenario-desc { display: block; font-size: 12px; color: var(--text-secondary); }
+
+    .config-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .input-row { display: flex; gap: 8px; margin-top: 8px; }
+    .text-input {
+      flex: 1;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .btn {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-muted); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-danger { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .payload-card {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 14px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      word-break: break-all;
+      margin-bottom: 16px;
+    }
+
+    .meta-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .meta-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .meta-pill.ok { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .kpi-tile { background: var(--surface-muted); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .kpi-tile span { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+    .kpi-tile strong { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .sheet-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+    table.sheet { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+    table.sheet th {
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.sheet td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+    table.sheet tr:last-child td { border-bottom: none; }
+
+    .badge-pill { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .b-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0F172A;
+      color: #F8FAFC;
+      border: 1px solid #334155;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="2" width="12" height="20" rx="5"></rect>
+          <path d="M9 12l2 2 4-4"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          Sổ Tay Dạy Thêm
+          <span class="version-badge">Mi Band 11 • v1.4</span>
+        </div>
+        <div class="brand-sub">Toán 8 - Nhất Ý (chuẩn 120p) • 2 nút chính: Check-in & Số buổi dạy</div>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <div class="segmented" role="group" aria-label="Tỷ lệ hiển thị đồng hồ">
+        <button class="seg-btn" onclick="setZoom(1, this)">100%</button>
+        <button class="seg-btn" onclick="setZoom(1.22, this)">122%</button>
+        <button class="seg-btn active" onclick="setZoom(1.42, this)">142%</button>
+        <button class="seg-btn" onclick="setZoom(1.58, this)">158%</button>
+      </div>
+      <button id="btnTheme" class="icon-btn" onclick="toggleTheme()" aria-label="Đổi giao diện Sáng / Tối" title="Đổi giao diện Sáng / Tối">
+        <svg id="icoTheme" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="studio">
+    <section class="watch-stage" aria-label="Mô phỏng đồng hồ Xiaomi Smart Band 11">
+      <div class="watch-caption">
+        <span class="caption-dot"></span>
+        <span id="watchCaptionText">Check-in xong có thể thoát app hoặc tắt màn hình tiết kiệm pin</span>
+      </div>
+
+      <div id="bandAssembly" class="band-assembly">
+        <div class="strap strap-top"></div>
+        <div id="bandChassis" class="band-chassis">
+          <div class="band-bezel">
+            <div class="band-screen-mask">
+              <div id="velaViewport" class="vela-viewport"></div>
+            </div>
+          </div>
+        </div>
+        <div class="strap strap-bottom"></div>
+      </div>
+    </section>
+
+    <section class="inspector-card" aria-label="Bảng điều khiển và đồng bộ Google Sheet">
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="controls" onclick="switchStudioTab('controls')">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <span>Điều khiển</span>
+        </button>
+
+        <button class="tab-btn" data-tab="qr" onclick="switchStudioTab('qr')">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3z"></path>
+            <path d="M20 14v3h-3"></path><path d="M14 20h7"></path>
+          </svg>
+          <span>QR Đồng bộ</span>
+          <span id="qrLiveDot" class="live-dot"></span>
+        </button>
+
+        <button class="tab-btn" data-tab="sheet" onclick="switchStudioTab('sheet')">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="3" y1="15" x2="21" y2="15"></line>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+          <span>Google Sheet</span>
+          <span id="sheetCountPill" class="tab-badge">0</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: ĐIỀU KHIỂN -->
+      <div id="tab-controls" class="tab-body active">
+        <h2 class="section-label">Trạng thái phần cứng Mi Band 11</h2>
+        <div class="telemetry-grid">
+          <div class="tele-box">
+            <div class="tele-head">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="4"></rect>
+              </svg>
+              <span>Trạng thái app</span>
+            </div>
+            <div id="hwRoute" class="tele-val" style="font-family:'JetBrains Mono',monospace;">pages/home</div>
+          </div>
+
+          <div class="tele-box">
+            <div class="tele-head">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                <line x1="12" y1="2" x2="12" y2="12"></line>
+              </svg>
+              <span>Nguồn & Độ sáng</span>
+            </div>
+            <div id="hwBright" class="tele-val">120/255 • Tự ngủ</div>
+          </div>
+
+          <div class="tele-box">
+            <div class="tele-head">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 8v8M6 5v14M18 5v14M22 8v8"></path>
+                <rect x="10" y="6" width="4" height="12" rx="1"></rect>
+              </svg>
+              <span>Rung Haptic</span>
+            </div>
+            <div id="hwVib" class="tele-val">Sẵn sàng</div>
+          </div>
+        </div>
+
+        <h2 class="section-label">Kịch bản thử luồng Check-in → Ngủ tiết kiệm pin → Check-out</h2>
+        <div class="scenario-grid">
+          <button class="scenario-btn" onclick="toggleScreenSleep()">
+            <div class="scenario-ico ico-sky">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                <line x1="12" y1="2" x2="12" y2="12"></line>
+              </svg>
+            </div>
+            <div>
+              <span class="scenario-title" id="btnSleepTitle">Tắt màn hình đồng hồ</span>
+              <span class="scenario-desc">Ngủ AMOLED 0% pin, vẫn giữ mốc Check-in</span>
+            </div>
+          </button>
+
+          <button class="scenario-btn" onclick="fastForward(45)">
+            <div class="scenario-ico ico-emerald">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 19 22 12 13 5 13 19"></polygon>
+                <polygon points="2 19 11 12 2 5 2 19"></polygon>
+              </svg>
+            </div>
+            <div>
+              <span class="scenario-title">Tua nhanh +45 phút</span>
+              <span class="scenario-desc">Chạy được ngay cả khi màn hình đang tắt</span>
+            </div>
+          </button>
+
+          <button class="scenario-btn" onclick="jumpToOvertime(17)">
+            <div class="scenario-ico ico-amber">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div>
+              <span class="scenario-title">Tua dạy lố +17 phút</span>
+              <span class="scenario-desc">Mở lại bấm Check-out sẽ tự gợi ý +15p</span>
+            </div>
+          </button>
+
+          <button class="scenario-btn" onclick="seedSampleSessions()">
+            <div class="scenario-ico ico-sky">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+            </div>
+            <div>
+              <span class="scenario-title">Nạp 4 buổi chưa sync</span>
+              <span class="scenario-desc">Thử xuất QR đồng bộ gộp nhiều trang</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="config-box">
+          <label for="simSyncUrl" style="font-size:13px; font-weight:700; display:block;">Bật chế độ QR Link (tùy chọn)</label>
+          <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Nhập thử đường dẫn Web Scanner hoặc Apps Script để hiện nút chuyển QR Gọn / QR Link trên màn hình đồng hồ.</div>
+          <div class="input-row">
+            <input id="simSyncUrl" class="text-input" type="url" placeholder="https://giaovien.github.io/sotay-daythem/" oninput="updateSyncUrl(this.value)">
+            <button class="btn" onclick="fillDemoUrl()">Điền mẫu</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" onclick="wakeAndHome()">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <span>Mở lại app Sổ Dạy</span>
+          </button>
+          <button class="btn btn-danger" onclick="resetAllData()">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            </svg>
+            <span>Đặt lại dữ liệu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: QR ĐỒNG BỘ GỘP -->
+      <div id="tab-qr" class="tab-body">
+        <h2 class="section-label">Mã QR gộp đang phát trên Mi Band 11</h2>
+        <div class="meta-strip">
+          <span id="qrStatusPill" class="meta-pill">Chưa mở màn hình QR</span>
+          <span id="qrLengthPill" class="meta-pill">0 ký tự</span>
+          <span id="qrModePill" class="meta-pill">Chế độ: QR Gọn</span>
+        </div>
+
+        <div id="qrPayloadBox" class="payload-card">Không xuất QR lẻ từng buổi. Hãy Check-in → Check-out chốt 1 hoặc nhiều buổi, sau đó bấm nút màu vàng "Xuất QR" trên màn hình chính hoặc Sổ buổi dạy.</div>
+
+        <div class="btn-row">
+          <button id="btnSimScan" class="btn btn-primary" onclick="simulatePhoneScan()" disabled>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"></path>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+            </svg>
+            <span>Quét thử lên Google Sheet</span>
+          </button>
+          <button id="btnOpenWebScanner" class="btn" onclick="openRealWebScanner()" disabled>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+            <span>Mở Web Scanner thật</span>
+          </button>
+          <button id="btnCopyQr" class="btn" onclick="copyCurrentQr()" disabled>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Sao chép</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 3: MÔ PHỎNG GOOGLE SHEET -->
+      <div id="tab-sheet" class="tab-body">
+        <div class="kpi-grid">
+          <div class="kpi-tile">
+            <span>Số buổi đã đồng bộ</span>
+            <strong id="kpiRows">0</strong>
+          </div>
+          <div class="kpi-tile">
+            <span>Tổng cộng thêm</span>
+            <strong id="kpiExtra" style="color:var(--amber);">0p</strong>
+          </div>
+          <div class="kpi-tile">
+            <span>Tổng học phí ước tính</span>
+            <strong id="kpiFee" style="color:var(--primary);">0đ</strong>
+          </div>
+        </div>
+
+        <div class="sheet-scroll">
+          <table class="sheet">
+            <thead>
+              <tr>
+                <th>Ngày & Giờ</th>
+                <th>Lớp học</th>
+                <th>Thời lượng</th>
+                <th>Cộng thêm</th>
+                <th>Ghi chú</th>
+                <th style="text-align:right;">Học phí</th>
+              </tr>
+            </thead>
+            <tbody id="sheetBody">
+              <tr>
+                <td colspan="6" style="text-align:center; color:var(--text-secondary); padding:28px 16px;">
+                  Chưa có dòng dữ liệu nào. Chốt buổi bằng Check-out, xuất QR đồng bộ trên Band rồi bấm "Quét thử lên Google Sheet".
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    const MAX_BATCH_QR_ITEMS = 3;
+    const MAX_BATCH_QR_CHARS = 168;
+
+    const NOTE_TAGS = [
+      { code: 0, short: 'Không', label: '' },
+      { code: 1, short: 'Dạy lố', label: 'Dạy lố giờ' },
+      { code: 2, short: 'Bù giờ', label: 'Bù giờ buổi trước' },
+      { code: 3, short: 'Ôn thi', label: 'Ôn thi / Kiểm tra' },
+      { code: 4, short: 'Chữa bài', label: 'Chữa bài tập thêm' },
+      { code: 5, short: 'HS muộn', label: 'HS đến muộn / dạy bù' },
+      { code: 6, short: 'Phụ đạo', label: 'Phụ đạo thêm' }
+    ];
+
+    const DEFAULT_CLASSES = [
+      { id: 'T8NY', name: 'Toán 8 - Nhất Ý', schedule: 'Toán 8', durationMin: 120, accent: '#10b981', fee: 200000, extraRate: 2000 }
+    ];
+
+    function utf8ToBase64Url(str) {
+      const text = String(str || '');
+      const bytes = [];
+      for (let i = 0; i < text.length; i++) {
+        let code = text.charCodeAt(i);
+        if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
+          const next = text.charCodeAt(i + 1);
+          if (next >= 0xdc00 && next <= 0xdfff) { code = ((code - 0xd800) << 10) + (next - 0xdc00) + 0x10000; i++; }
+        }
+        if (code < 0x80) bytes.push(code);
+        else if (code < 0x800) bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+        else if (code < 0x10000) bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+        else bytes.push(0xf0 | (code >> 18), 0x80 | ((code >> 12) & 0x3f), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+      }
+      let out = '';
+      for (let i = 0; i < bytes.length; i += 3) {
+        const b0 = bytes[i], has1 = i + 1 < bytes.length, has2 = i + 2 < bytes.length;
+        const b1 = has1 ? bytes[i + 1] : 0, b2 = has2 ? bytes[i + 2] : 0;
+        out += B64_CHARS[b0 >> 2] + B64_CHARS[((b0 & 3) << 4) | (b1 >> 4)];
+        if (has1) out += B64_CHARS[((b1 & 15) << 2) | (b2 >> 6)];
+        if (has2) out += B64_CHARS[b2 & 63];
+      }
+      return out;
+    }
+
+    function base64UrlToUtf8(b64) {
+      const clean = String(b64 || '').replace(/[^A-Za-z0-9\-_]/g, '');
+      const bytes = [];
+      let i = 0;
+      while (i < clean.length) {
+        const c0 = B64_CHARS.indexOf(clean[i++]);
+        const c1 = i < clean.length ? B64_CHARS.indexOf(clean[i++]) : -1;
+        const c2 = i < clean.length ? B64_CHARS.indexOf(clean[i++]) : -1;
+        const c3 = i < clean.length ? B64_CHARS.indexOf(clean[i++]) : -1;
+        if (c0 < 0 || c1 < 0) break;
+        bytes.push((c0 << 2) | (c1 >> 4));
+        if (c2 >= 0) bytes.push(((c1 & 15) << 4) | (c2 >> 2));
+        if (c3 >= 0) bytes.push(((c2 & 3) << 6) | c3);
+      }
+      let out = '', j = 0;
+      while (j < bytes.length) {
+        const b0 = bytes[j++];
+        if (b0 < 0x80) out += String.fromCharCode(b0);
+        else if ((b0 & 0xe0) === 0xc0 && j < bytes.length) out += String.fromCharCode(((b0 & 0x1f) << 6) | (bytes[j++] & 0x3f));
+        else if ((b0 & 0xf0) === 0xe0 && j + 1 < bytes.length) {
+          const b1 = bytes[j++], b2 = bytes[j++];
+          out += String.fromCharCode(((b0 & 0x0f) << 12) | ((b1 & 0x3f) << 6) | (b2 & 0x3f));
+        }
+      }
+      return out;
+    }
+
+    const pad2 = n => String(Math.floor(Math.abs(n || 0))).padStart(2, '0');
+    const clampExtra = v => Math.max(-60, Math.min(180, Math.round(Number(v) || 0)));
+    const formatExtra = v => { const n = clampExtra(v); return n > 0 ? `+${n}p` : (n < 0 ? `${n}p` : '0p'); };
+    const formatClock = ts => { const d = new Date(ts * 1000); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+    const formatDateShort = ts => { const d = new Date(ts * 1000); return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}`; };
+    const formatDateFull = ts => { const d = new Date(ts * 1000); return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`; };
+    const formatElapsed = s => { const sec = Math.max(0, Math.floor(s)); return `${pad2(Math.floor(sec / 3600))}:${pad2(Math.floor((sec % 3600) / 60))}:${pad2(sec % 60)}`; };
+    const suggestOvertime = (elapsedSec, baseMin) => {
+      const raw = Math.floor(Math.max(0, elapsedSec - baseMin * 60) / 60);
+      return raw < 3 ? 0 : clampExtra(Math.max(5, Math.round(raw / 5) * 5));
+    };
+
+    function encodeBody(r) {
+      return `${r.id}~${r.classId}~${Math.floor(r.startTs).toString(36)}~${r.baseMin}~${r.actualMin}~${r.extraMin}~N~${r.noteCode || 0}~${utf8ToBase64Url(r.className)}`;
+    }
+    function encodeBatchQr(list) {
+      if (!list.length) return '';
+      if (list.length === 1) return `ST1~${encodeBody(list[0])}`;
+      return `STB1!${list.map(encodeBody).join('!')}`;
+    }
+    function chunkRecordsForQr(list) {
+      const pages = [];
+      let cur = [];
+      for (const r of list) {
+        const cand = cur.concat([r]);
+        if (cur.length > 0 && (cand.length > MAX_BATCH_QR_ITEMS || encodeBatchQr(cand).length > MAX_BATCH_QR_CHARS)) {
+          pages.push(cur);
+          cur = [r];
+        } else cur = cand;
+      }
+      if (cur.length) pages.push(cur);
+      return pages;
+    }
+    function decodeQrContent(rawInput) {
+      let raw = String(rawInput || '').trim();
+      if (raw.startsWith('http://') || raw.startsWith('https://')) {
+        const m = raw.match(/[?&]p=([^&#]+)/);
+        if (m && m[1]) raw = decodeURIComponent(m[1]);
+      }
+      const parseBody = body => {
+        const p = body.split('~');
+        if (p.length < 8) return null;
+        const startTs = parseInt(p[2], 36);
+        const baseMin = parseInt(p[3], 10) || 90;
+        const actualMin = parseInt(p[4], 10) || 0;
+        const extraMin = parseInt(p[5], 10) || 0;
+        const noteCode = parseInt(p[7], 10) || 0;
+        const className = p[8] ? base64UrlToUtf8(p[8]) : p[1];
+        return {
+          id: p[0], classId: p[1], className, startTs,
+          endTs: startTs + actualMin * 60,
+          baseMin, actualMin, extraMin,
+          totalMin: Math.max(0, baseMin + extraMin),
+          noteCode
+        };
+      };
+      if (raw.startsWith('ST1~')) { const r = parseBody(raw.slice(4)); return r ? [r] : []; }
+      if (raw.startsWith('STB1!')) return raw.slice(5).split('!').map(parseBody).filter(Boolean);
+      return [];
+    }
+
+    // =========================================================================
+    // STATE & POWER SIMULATION (awake | watchface | sleep)
+    // =========================================================================
+    const LS_RECS = 'sim_miband11_v14_records';
+    const LS_ACT = 'sim_miband11_v14_active';
+    const LS_SHEET = 'sim_miband11_v14_sheet';
+
+    let records = loadLs(LS_RECS, []);
+    let activeSession = loadLs(LS_ACT, null);
+    let sheetRows = loadLs(LS_SHEET, []);
+    let syncBaseUrl = '';
+    let powerState = 'awake'; // 'awake' | 'watchface' | 'sleep'
+
+    let routeStack = [{ page: 'home', params: {} }];
+    let ui = {
+      extraMin: 0,
+      noteCode: 0,
+      confirmCancel: false,
+      savedBanner: '',
+      qrPages: [],
+      qrPageIdx: 0,
+      qrMode: 'compact',
+      qrValue: '',
+      doneBanner: '',
+      confirmDelete: false
+    };
+
+    function loadLs(k, fb) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (_) { return fb; }
+    }
+    function persistAll() {
+      localStorage.setItem(LS_RECS, JSON.stringify(records));
+      localStorage.setItem(LS_ACT, JSON.stringify(activeSession));
+      localStorage.setItem(LS_SHEET, JSON.stringify(sheetRows));
+    }
+
+    function triggerHaptic(type, label) {
+      const el = document.getElementById('bandAssembly');
+      el.classList.remove('vib-short', 'vib-double');
+      void el.offsetWidth;
+      el.classList.add(type === 'double' ? 'vib-double' : 'vib-short');
+      const hw = document.getElementById('hwVib');
+      hw.textContent = label || (type === 'double' ? 'Rung 2 nhịp' : 'Rung nhẹ');
+      hw.className = 'tele-val ok';
+      setTimeout(() => { hw.className = 'tele-val'; }, 1400);
+    }
+
+    const CHEVRON_LEFT_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+    const CHEVRON_RIGHT_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+
+    function currentRoute() { return routeStack[routeStack.length - 1]; }
+
+    function navigate(page, params = {}, replace = false) {
+      powerState = 'awake';
+      ui.savedBanner = '';
+      ui.doneBanner = '';
+      ui.confirmCancel = false;
+      ui.confirmDelete = false;
+
+      if (page === 'finish') {
+        const sug = Math.max(0, Math.round(Number(params.suggestedOvertime || 0)));
+        if (activeSession && activeSession.classId === params.classId) {
+          ui.extraMin = clampExtra(activeSession.extraMin || 0);
+          ui.noteCode = Number(activeSession.noteCode || 0);
+          if (params.actionMode === 'checkout' && ui.extraMin === 0 && sug > 0) {
+            ui.extraMin = sug;
+            if (ui.noteCode === 0) ui.noteCode = 1;
+          }
+        } else {
+          ui.extraMin = 0;
+          ui.noteCode = 0;
+        }
+      } else if (page === 'qr') {
+        const pending = records.filter(r => !r.synced).sort((a, b) => a.startTs - b.startTs);
+        ui.qrPages = chunkRecordsForQr(pending);
+        ui.qrPageIdx = 0;
+        if (!syncBaseUrl) ui.qrMode = 'compact';
+      }
+
+      if (replace) routeStack[routeStack.length - 1] = { page, params };
+      else if (page === 'home') routeStack = [{ page: 'home', params: {} }];
+      else routeStack.push({ page, params });
+
+      renderWatch();
+    }
+
+    function goBack() {
+      if (routeStack.length > 1) routeStack.pop();
+      ui.savedBanner = '';
+      ui.doneBanner = '';
+      ui.confirmCancel = false;
+      ui.confirmDelete = false;
+      renderWatch();
+    }
+
+    // =========================================================================
+    // RENDER WATCH (INCLUDING SLEEP & WATCHFACE BATTERY-SAVING STATES)
+    // =========================================================================
+    function renderWatch() {
+      const vp = document.getElementById('velaViewport');
+      const chassis = document.getElementById('bandChassis');
+      const hwRoute = document.getElementById('hwRoute');
+      const hwBright = document.getElementById('hwBright');
+      const sleepBtnTitle = document.getElementById('btnSleepTitle');
+      const caption = document.getElementById('watchCaptionText');
+
+      if (powerState === 'sleep') {
+        chassis.classList.remove('qr-boost');
+        hwRoute.textContent = 'SCREEN OFF';
+        hwBright.textContent = '0/255 • Tiết kiệm pin';
+        hwBright.className = 'tele-val sky';
+        sleepBtnTitle.textContent = 'Bật lại màn hình đồng hồ';
+        caption.textContent = 'Màn hình đang tắt (0% hao pin) — chạm đồng hồ để mở lại';
+        vp.innerHTML = renderSleepHtml();
+        updateQrInspector('', null);
+        persistAll();
+        return;
+      }
+
+      if (powerState === 'watchface') {
+        chassis.classList.remove('qr-boost');
+        hwRoute.textContent = 'Watchface (App đã đóng)';
+        hwBright.textContent = '120/255 • Không chạy nền';
+        hwBright.className = 'tele-val sky';
+        sleepBtnTitle.textContent = 'Tắt màn hình đồng hồ';
+        caption.textContent = 'Đã thoát app tiết kiệm pin — bấm biểu tượng Sổ Dạy để Check-out';
+        vp.innerHTML = renderWatchfaceHtml();
+        updateQrInspector('', null);
+        persistAll();
+        return;
+      }
+
+      sleepBtnTitle.textContent = 'Tắt màn hình đồng hồ';
+      caption.textContent = 'Kéo lên/xuống trong màn hình để cuộn như vuốt tay';
+
+      const { page, params } = currentRoute();
+      hwRoute.textContent = `pages/${page}`;
+      if (page === 'qr') {
+        chassis.classList.add('qr-boost');
+        hwBright.textContent = '235/255 • Giữ sáng QR';
+        hwBright.className = 'tele-val bright';
+      } else {
+        chassis.classList.remove('qr-boost');
+        hwBright.textContent = '120/255 • Tự tắt màn hình';
+        hwBright.className = 'tele-val';
+      }
+
+      if (page === 'home') vp.innerHTML = renderHomeHtml();
+      else if (page === 'session') vp.innerHTML = renderSessionHtml(params);
+      else if (page === 'finish') vp.innerHTML = renderFinishHtml(params);
+      else if (page === 'qr') vp.innerHTML = renderQrHtml();
+      else if (page === 'history') vp.innerHTML = renderHistoryHtml();
+      else if (page === 'detail') vp.innerHTML = renderDetailHtml(params);
+
+      attachDragScroll();
+      if (page === 'qr') drawQrOnCanvas();
+      else updateQrInspector('', null);
+      persistAll();
+    }
+
+    function renderSleepHtml() {
+      return `
+        <div class="v-sleep-screen" onclick="wakeFromSleep()">
+          <div style="width:36px;height:36px;border-radius:18px;border:1px solid #1E293B;display:flex;align-items:center;justify-content:center;color:#475569;margin-bottom:14px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+          </div>
+          <div style="color:#475569;font-size:13px;font-weight:700;">Màn hình đã tắt</div>
+          ${activeSession
+            ? `<div style="color:#10B981;font-size:12px;margin-top:8px;line-height:1.4;">Đã lưu Check-in ${esc(activeSession.className)}<br>lúc ${formatClock(activeSession.startTs)}</div>`
+            : `<div style="color:#334155;font-size:12px;margin-top:6px;">Tiết kiệm pin AMOLED</div>`}
+          <div style="color:#64748B;font-size:11px;margin-top:20px;">Chạm màn hình để đánh thức</div>
+        </div>`;
+    }
+
+    function renderWatchfaceHtml() {
+      const now = new Date();
+      const hh = pad2(now.getHours()), mm = pad2(now.getMinutes());
+      const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+      const dateStr = `${days[now.getDay()]}, ${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}`;
+      return `
+        <div class="v-watchface">
+          <div>
+            <div style="color:#94A3B8;font-size:13px;font-weight:700;letter-spacing:0.04em;">${dateStr}</div>
+            <div id="wfClock" style="color:#FFFFFF;font-size:58px;font-weight:800;line-height:1.0;margin-top:10px;font-variant-numeric:tabular-nums;">${hh}<br>${mm}</div>
+          </div>
+
+          ${activeSession ? `
+            <div style="background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.38);border-radius:14px;padding:8px 10px;width:166px;">
+              <div style="color:#34D399;font-size:11px;font-weight:800;">ĐANG LƯU CHECK-IN</div>
+              <div style="color:#FFFFFF;font-size:14px;font-weight:700;margin-top:2px;">${esc(activeSession.className)} • ${formatClock(activeSession.startTs)}</div>
+            </div>` : `<div style="color:#475569;font-size:12px;">App đã đóng • 0% pin nền</div>`}
+
+          <div onclick="reopenAppFromWatchface()" style="width:166px;height:52px;border-radius:26px;background:#10B981;color:#000000;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
+            <span>Mở Sổ Dạy</span>
+          </div>
+        </div>`;
+    }
+
+    function computeStats() {
+      const now = new Date();
+      let monthTaught = 0, monthExtra = 0, pending = 0;
+      const byClass = {};
+      for (const r of records) {
+        if (!r.synced) pending++;
+        const d = new Date(r.startTs * 1000);
+        if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) {
+          monthTaught++;
+          monthExtra += clampExtra(r.extraMin);
+          byClass[r.classId] = (byClass[r.classId] || 0) + 1;
+        }
+      }
+      return { monthTaught, monthExtra, pending, byClass };
+    }
+
+    function renderHomeHtml() {
+      const st = computeStats();
+      const cls = DEFAULT_CLASSES[0];
+      const nowSec = Math.floor(Date.now() / 1000);
+      const actElapsed = activeSession ? formatElapsed(nowSec - activeSession.startTs) : '';
+      const actExtra = activeSession && activeSession.extraMin ? ` • ${formatExtra(activeSession.extraMin)}` : '';
+      const checkinSub = activeSession ? `${actElapsed}${actExtra}` : `Bắt đầu buổi • ${cls.durationMin}p`;
+      const extraPart = st.monthExtra !== 0 ? ` • ${formatExtra(st.monthExtra)}` : '';
+      const historySub = `Tháng này: ${st.monthTaught} buổi${extraPart}`;
+
+      return `
+        <div class="v-root" style="padding:38px 8px 30px;">
+          <div style="text-align:center;margin-bottom:22px;flex-shrink:0;">
+            <div class="v-title" style="font-size:24px;">Sổ Dạy</div>
+            <div style="color:#34D399;font-size:14px;font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cls.name)}</div>
+          </div>
+
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <!-- 1. CHECK-IN / CHECK-OUT -->
+            <div class="v-home-btn ${activeSession ? 'active' : 'checkin'}" onclick="openPrimaryCheckin()">
+              <div style="display:flex;align-items:center;justify-content:center;">
+                ${activeSession ? '<div class="v-pulse" style="width:10px;height:10px;margin-right:8px;"></div>' : ''}
+                <span style="font-size:22px;font-weight:800;">${activeSession ? 'Check-out' : 'Check-in'}</span>
+              </div>
+              <div id="liveHomeSub" style="font-size:14px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;color:${activeSession ? '#A7F3D0' : '#052E16'};">${esc(checkinSub)}</div>
+            </div>
+
+            <!-- 2. SỐ BUỔI DẠY (xuất QR ở bên trong) -->
+            <div class="v-home-btn card" style="margin-bottom:0;" onclick="openHistory()">
+              <div style="font-size:22px;font-weight:800;">Số buổi dạy</div>
+              <div style="font-size:14px;font-weight:700;margin-top:6px;color:#9CA3AF;">${esc(historySub)}</div>
+              ${st.pending > 0 ? `<div style="margin-top:10px;background:#451A03;color:#FBBF24;font-size:12px;font-weight:800;padding:4px 10px;border-radius:12px;">${st.pending} buổi chờ QR</div>` : ''}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderSessionHtml(params) {
+      const dur = Number(params.durationMin || 90);
+      const isRun = !!(activeSession && activeSession.classId === params.classId);
+      const hasOther = !!(activeSession && !isRun);
+      const nowSec = Math.floor(Date.now() / 1000);
+      const elapsed = isRun ? Math.max(0, nowSec - activeSession.startTs) : 0;
+      const goalSec = Math.max(60, dur * 60);
+      const goalReached = isRun && elapsed >= goalSec;
+      const pctPx = Math.max(6, Math.round(Math.min(1, elapsed / goalSec) * 150));
+      const sugOver = isRun ? suggestOvertime(elapsed, dur) : 0;
+      const headline = goalReached
+        ? (sugOver > 0 ? `ĐỦ GIỜ • LỐ +${sugOver}P` : 'ĐÃ ĐỦ GIỜ CHUẨN')
+        : 'ĐANG CHECK-IN';
+
+      let preNoteText = '';
+      if (isRun) {
+        const tag = NOTE_TAGS[activeSession.noteCode || 0];
+        const parts = [];
+        if (activeSession.extraMin) parts.push(`Cộng ${formatExtra(activeSession.extraMin)}`);
+        if (tag && tag.short !== 'Không') parts.push(tag.short);
+        preNoteText = parts.join(' • ');
+      }
+
+      return `
+        <div class="v-root">
+          <div class="v-header-nav">
+            <div class="v-back" onclick="goBack()">${CHEVRON_LEFT_SVG}</div>
+            <div class="v-title v-title-sub">${esc(params.className)}</div>
+          </div>
+
+          ${!isRun && !hasOther ? `
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+              <div class="v-hero-box">
+                <div style="color:#9CA3AF;font-size:12px;font-weight:700;">THỜI LƯỢNG CHUẨN</div>
+                <div style="color:#38BDF8;font-size:48px;font-weight:800;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums;">${dur}</div>
+                <div style="color:#D4D4D8;font-size:14px;margin-top:2px;">phút / buổi</div>
+              </div>
+              <div class="v-cta v-cta-emerald" onclick="sessCheckin()">CHECK-IN</div>
+              <div style="width:166px;color:#9CA3AF;font-size:12px;text-align:center;line-height:1.45;">Sau khi Check-in có thể thoát app hoặc tắt màn hình để tiết kiệm pin.</div>
+            </div>
+          ` : ''}
+
+          ${hasOther ? `
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+              <div class="v-warn-box">
+                <div style="color:#FBBF24;font-size:11px;font-weight:800;margin-bottom:6px;">ĐANG CHECK-IN LỚP KHÁC</div>
+                <div style="color:#FFFFFF;font-size:19px;font-weight:800;margin-bottom:6px;">${esc(activeSession.className)}</div>
+                <div style="color:#D4D4D8;font-size:13px;line-height:1.45;">Hãy Check-out buổi đang mở trước khi Check-in lớp mới.</div>
+              </div>
+              <div class="v-cta v-cta-amber" style="height:54px;border-radius:27px;font-size:15px;" onclick="resumeActive()">MỞ CA ĐANG DẠY</div>
+            </div>
+          ` : ''}
+
+          ${isRun ? `
+            <div class="v-scroll">
+              <div class="v-timer-box">
+                <div style="color:${goalReached ? '#FBBF24' : '#34D399'};font-size:12px;font-weight:800;margin-bottom:6px;">${headline}</div>
+                <div id="liveSessTimer" style="color:#FFFFFF;font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;margin-bottom:10px;">${formatElapsed(elapsed)}</div>
+                <div class="v-progress-track">
+                  <div id="liveProgFill" class="v-progress-fill ${goalReached ? 'over' : ''}" style="width:${pctPx}px;"></div>
+                </div>
+                <div style="color:#A7F3D0;font-size:13px;">Check-in ${formatClock(activeSession.startTs)} • ${dur}p</div>
+              </div>
+
+              ${preNoteText ? `
+                <div onclick="openPreNote(${sugOver})" style="width:174px;height:38px;border-radius:14px;background:#451A03;color:#FBBF24;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:12px;cursor:pointer;flex-shrink:0;">
+                  ${esc(preNoteText)}
+                </div>` : ''}
+
+              <div class="v-cta v-cta-red" onclick="openCheckoutFlow(${sugOver})">CHECK-OUT</div>
+              <div class="v-cta v-cta-sky" onclick="exitSaveBattery()">Thoát tiết kiệm pin</div>
+              <div class="v-cta v-cta-sec" onclick="openPreNote(${sugOver})">${activeSession.extraMin ? 'Sửa cộng phút' : '+ Cộng thêm phút'}</div>
+              <div class="v-cta v-cta-subtle" onclick="sessCancel()">${ui.confirmCancel ? 'Chạm lại để hủy' : 'Hủy check-in'}</div>
+            </div>
+          ` : ''}
+        </div>`;
+    }
+
+    function renderFinishHtml(params) {
+      const dur = Number(params.durationMin || 90);
+      const mode = params.actionMode || 'checkout';
+      const sug = Math.max(0, Math.round(Number(params.suggestedOvertime || 0)));
+      const header = mode === 'prenote' ? 'Cộng phút' : 'Check-out';
+      const total = Math.max(0, dur + ui.extraMin);
+      const exColor = ui.extraMin > 0 ? '#FBBF24' : (ui.extraMin < 0 ? '#F87171' : '#FFFFFF');
+      const noteShort = (NOTE_TAGS[ui.noteCode] || NOTE_TAGS[0]).short;
+
+      if (ui.savedBanner) {
+        return `
+          <div class="v-root">
+            <div class="v-header-nav">
+              <div class="v-back" onclick="goBack()">${CHEVRON_LEFT_SVG}</div>
+              <div class="v-title v-title-sub">${esc(header)}</div>
+            </div>
+            <div class="v-center-msg">${esc(ui.savedBanner)}</div>
+          </div>`;
+      }
+
+      return `
+        <div class="v-root">
+          <div class="v-header-nav">
+            <div class="v-back" onclick="goBack()">${CHEVRON_LEFT_SVG}</div>
+            <div class="v-title v-title-sub">${esc(header)}</div>
+          </div>
+          <div class="v-scroll">
+            <div class="v-stepper-card">
+              <div style="color:#9CA3AF;font-size:11px;font-weight:700;">CỘNG THÊM PHÚT</div>
+              <div style="color:${exColor};font-size:42px;font-weight:800;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums;">${formatExtra(ui.extraMin)}</div>
+              <div style="color:#A1A1AA;font-size:13px;margin:2px 0 12px;">Tổng buổi: ${total} phút</div>
+              <div class="v-big-step-row">
+                <div class="v-big-step minus" onclick="finAdjust(-5)">-5p</div>
+                <div class="v-big-step plus" onclick="finAdjust(5)">+5p</div>
+              </div>
+              <div class="v-preset-row">
+                ${sug > 0
+                  ? `<div class="v-preset amber" onclick="finSet(${sug})">+${sug}</div>`
+                  : `<div class="v-preset" onclick="finSet(15)">+15</div>`}
+                <div class="v-preset" onclick="finSet(30)">+30</div>
+                <div class="v-preset" onclick="finSet(0)">0p</div>
+              </div>
+            </div>
+
+            <div class="v-note-row" onclick="finCycleNote()">
+              <span style="color:#9CA3AF;font-size:13px;">Ghi chú</span>
+              <span style="color:#38BDF8;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:2px;">${esc(noteShort)} ${CHEVRON_RIGHT_SVG}</span>
+            </div>
+
+            ${mode === 'prenote'
+              ? `<div class="v-cta v-cta-emerald" style="height:52px;margin-bottom:0;font-size:15px;" onclick="finSavePreNote()">LƯU GHI CHÚ</div>`
+              : `<div class="v-cta v-cta-emerald" style="height:54px;margin-bottom:0;font-size:15px;" onclick="finConfirmCheckout()">CHỐT BUỔI HỌC</div>`}
+          </div>
+        </div>`;
+    }
+
+    function renderQrHtml() {
+      if (ui.doneBanner) {
+        return `
+          <div class="v-root v-root-qr">
+            <div class="v-header-nav">
+              <div class="v-back" onclick="goBack()">${CHEVRON_LEFT_SVG}</div>
+              <div class="v-title v-title-sub">QR Đồng bộ</div>
+            </div>
+            <div class="v-center-msg">${esc(ui.doneBanner)}</div>
+          </div>`;
+      }
+      if (!ui.qrPages.length) {
+        return `
+          <div class="v-root v-root-qr">
+            <div class="v-header-nav">
+              <div class="v-back" onclick="goBack()">${CHEVRON_LEFT_SVG}</div>
+              <div class="v-title v-title-sub">QR Đồng bộ</div>
+            </div>
+            <div class="v-center-msg" style="color:#A1A1AA;font-size:15px;">
+              Tất cả buổi học đã đồng bộ xong.
+              <div class="v-cta v-cta-sec" style="width:140px;height:42px;margin-top:14px;" onclick="goBack()">Quay lại</div>
+            </div>
+          </div>`;
+      }
+
+      const batch = ui.qrPages[ui.qrPageIdx] || [];
+      const totalPages = ui.qrPages.length;
+      const title = totalPages > 1 ? `QR Đồng bộ ${ui.qrPageIdx + 1}/${totalPages}` : 'QR Đồng bộ';
+      let line1 = '', line2 = '';
+      if (batch.length === 1) {
+        const r = batch[0];
+        line1 = `1 buổi: ${r.className} (${formatDateShort(r.startTs)})`;
+        const ex = r.extraMin !== 0 ? ` • ${formatExtra(r.extraMin)}` : '';
+        line2 = `${formatClock(r.startTs)} • ${r.totalMin}p${ex}`;
+      } else {
+        line1 = `Gộp ${batch.length} buổi: ${batch.map(r => r.className).join(', ')}`;
+        const sumEx = batch.reduce((a, r) => a + Number(r.extraMin || 0), 0);
+        line2 = sumEx !== 0 ? `Tổng cộng thêm: ${formatExtra(sumEx)}` : 'Quét 1 lần đồng bộ lên Sheet';
+      }
+
+      return `
+        <div class="v-root v-root-qr">
+          <div class="v-header-nav" style="padding-left:2px;">
+            <div class="v-back" onclick="goBack()">${CHEVRON_LEFT_SVG}</div>
+            <div class="v-title" style="font-size:17px;">${esc(title)}</div>
+          </div>
+          <div class="v-scroll">
+            <div class="v-qr-frame"><canvas id="bandQrCanvas"></canvas></div>
+            <div style="width:172px;color:#FFFFFF;font-size:15px;font-weight:800;text-align:center;">${esc(line1)}</div>
+            <div style="width:172px;color:#FBBF24;font-size:13px;font-weight:700;text-align:center;margin-top:4px;">${esc(line2)}</div>
+            ${totalPages > 1 ? `
+              <div class="v-pager">
+                <div class="v-pager-btn" onclick="qrPrev()">‹ Trước</div>
+                <span style="color:#A1A1AA;font-size:13px;font-weight:700;">${ui.qrPageIdx + 1}/${totalPages}</span>
+                <div class="v-pager-btn" onclick="qrNext()">Tiếp ›</div>
+              </div>` : ''}
+            ${syncBaseUrl ? `
+              <div class="v-cta v-cta-sec" style="height:38px;margin-top:10px;margin-bottom:0;color:#38BDF8;font-size:13px;" onclick="qrToggleMode()">
+                ${ui.qrMode === 'url' ? 'QR Link (Camera)' : 'QR Gọn (Siêu nét)'}
+              </div>` : ''}
+            <div class="v-cta v-cta-emerald" style="height:48px;margin-top:12px;margin-bottom:4px;font-size:15px;" onclick="qrMarkSynced()">ĐÃ QUÉT XONG</div>
+          </div>
+        </div>`;
+    }
+
+    function drawQrOnCanvas() {
+      const batch = ui.qrPages[ui.qrPageIdx] || [];
+      if (!batch.length) { updateQrInspector('', null); return; }
+      const rawPayload = encodeBatchQr(batch);
+      let content = rawPayload;
+      if (ui.qrMode === 'url' && syncBaseUrl) {
+        const sep = syncBaseUrl.includes('?') ? '&' : '?';
+        content = `${syncBaseUrl}${sep}p=${rawPayload}`;
+      }
+      ui.qrValue = content;
+      const canvas = document.getElementById('bandQrCanvas');
+      if (canvas && window.QRCode && window.QRCode.toCanvas) {
+        window.QRCode.toCanvas(canvas, content, {
+          width: 160, margin: 1, errorCorrectionLevel: 'M',
+          color: { dark: '#000000', light: '#ffffff' }
+        });
+      }
+      updateQrInspector(content, batch);
+    }
+
+    function renderHistoryHtml() {
+      const st = computeStats();
+      return `
+        <div class="v-root">
+          <div class="v-header-nav">
+            <div class="v-back" onclick="goBack()">${CHEVRON_LEFT_SVG}</div>
+            <div class="v-title v-title-sub">Số buổi dạy</div>
+          </div>
+          <div style="width:174px;align-self:center;background:#14161D;border-radius:18px;padding:12px;margin-bottom:10px;flex-shrink:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="flex:1;text-align:center;">
+                <div style="color:#FFFFFF;font-size:22px;font-weight:800;">${st.monthTaught}</div>
+                <div style="color:#9CA3AF;font-size:12px;">Buổi tháng</div>
+              </div>
+              <div style="width:1px;height:30px;background:#27272A;"></div>
+              <div style="flex:1;text-align:center;">
+                <div style="color:#FBBF24;font-size:20px;font-weight:800;">${formatExtra(st.monthExtra)}</div>
+                <div style="color:#9CA3AF;font-size:12px;">Cộng thêm</div>
+              </div>
+            </div>
+            ${st.pending > 0 ? `
+              <div class="v-cta v-cta-amber" style="width:150px;height:42px;margin:10px auto 0;font-size:12px;" onclick="openSyncQr()">
+                XUẤT QR ĐỒNG BỘ (${st.pending})
+              </div>` : ''}
+          </div>
+
+          ${!records.length ? `<div class="v-center-msg" style="color:#71717A;font-size:15px;">Chưa có buổi dạy nào.</div>` : `
+            <div class="v-scroll">
+              ${records.map(r => `
+                <div onclick="openDetail('${r.id}')" style="width:174px;background:#14161D;border-radius:16px;padding:12px;margin-bottom:8px;cursor:pointer;flex-shrink:0;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="color:#FFFFFF;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.className)}</span>
+                    <span style="font-size:12px;font-weight:800;color:${r.synced ? '#34D399' : '#FBBF24'};margin-left:6px;">${r.synced ? 'Xong' : 'Chờ'}</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;">
+                    <span style="color:#9CA3AF;font-size:13px;">${formatDateShort(r.startTs)} ${formatClock(r.startTs)} • ${r.totalMin}p</span>
+                    ${r.extraMin !== 0 ? `<span style="color:#FBBF24;font-size:13px;font-weight:800;">${formatExtra(r.extraMin)}</span>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>`;
+    }
+
+    function renderDetailHtml(params) {
+      const r = records.find(x => x.id === params.recordId);
+      if (!r) return `<div class="v-root"><div class="v-header-nav"><div class="v-back" onclick="goBack()">${CHEVRON_LEFT_SVG}</div><div class="v-title v-title-sub">Chi tiết</div></div><div class="v-center-msg" style="color:#71717A;">Không tìm thấy buổi học.</div></div>`;
+      const exCol = r.extraMin > 0 ? '#FBBF24' : (r.extraMin < 0 ? '#F87171' : '#FFFFFF');
+      const tag = NOTE_TAGS[r.noteCode || 0];
+      return `
+        <div class="v-root">
+          <div class="v-header-nav">
+            <div class="v-back" onclick="goBack()">${CHEVRON_LEFT_SVG}</div>
+            <div class="v-title v-title-sub">Chi tiết</div>
+          </div>
+          <div class="v-scroll">
+            <div style="width:174px;background:#14161D;border-radius:18px;padding:12px;margin-bottom:10px;flex-shrink:0;">
+              <div style="color:#FFFFFF;font-size:18px;font-weight:800;margin-bottom:4px;">${esc(r.className)}</div>
+              <div style="color:#9CA3AF;font-size:13px;margin-bottom:4px;">${formatDateFull(r.startTs)} • ${formatClock(r.startTs)} - ${formatClock(r.endTs)}</div>
+              <div style="color:#38BDF8;font-size:14px;font-weight:700;">Tổng ${r.totalMin}p (${r.baseMin}p chuẩn)</div>
+              <div style="font-size:13px;font-weight:700;margin-top:5px;color:${r.synced ? '#34D399' : '#FBBF24'};">${r.synced ? 'Đã đồng bộ QR' : 'Chờ xuất QR gộp'}</div>
+            </div>
+
+            <div class="v-stepper-card" style="text-align:left;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="color:#D4D4D8;font-size:13px;font-weight:700;">Cộng thêm</span>
+                <span style="color:${exCol};font-size:20px;font-weight:800;">${formatExtra(r.extraMin)}</span>
+              </div>
+              <div class="v-big-step-row" style="margin-bottom:10px;">
+                <div class="v-big-step minus" style="height:46px;font-size:16px;" onclick="detAdjust('${r.id}',-5)">-5p</div>
+                <div class="v-big-step plus" style="height:46px;font-size:16px;" onclick="detAdjust('${r.id}',5)">+5p</div>
+              </div>
+              <div class="v-note-row" style="width:150px;height:42px;background:#1F2430;margin-bottom:0;" onclick="detCycleNote('${r.id}')">
+                <span style="color:#9CA3AF;font-size:13px;">Ghi chú</span>
+                <span style="color:#38BDF8;font-size:13px;font-weight:700;">${esc(tag.short)} ›</span>
+              </div>
+            </div>
+
+            <div class="v-cta v-cta-sec" style="height:44px;margin-bottom:10px;font-size:13px;" onclick="detToggleSync('${r.id}')">${r.synced ? 'Đánh dấu chờ đồng bộ' : 'Đánh dấu đã đồng bộ'}</div>
+            <div class="v-cta v-cta-danger-soft" onclick="detDelete('${r.id}')">${ui.confirmDelete ? 'Bấm lại để xóa hẳn' : 'Xóa buổi học'}</div>
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // WATCH INTERACTIONS & POWER ACTIONS
+    // =========================================================================
+    function openPrimaryCheckin() {
+      const c = DEFAULT_CLASSES[0];
+      triggerHaptic('short', activeSession ? 'Mở Check-out' : 'Mở Check-in');
+      navigate('session', { classId: c.id, className: c.name, durationMin: c.durationMin });
+    }
+    function resumeActive() {
+      if (!activeSession) return;
+      triggerHaptic('short', 'Mở ca đang Check-in');
+      navigate('session', { classId: activeSession.classId, className: activeSession.className, durationMin: activeSession.durationMin });
+    }
+    function openHistory() { triggerHaptic('short', 'Mở số buổi dạy'); navigate('history'); }
+    function openSyncQr() {
+      triggerHaptic('short', 'Xuất QR đồng bộ');
+      navigate('qr');
+      switchStudioTab('qr');
+    }
+    function openDetail(id) { triggerHaptic('short', 'Xem chi tiết'); navigate('detail', { recordId: id }); }
+
+    function sessCheckin() {
+      const { params } = currentRoute();
+      activeSession = {
+        classId: params.classId, className: params.className,
+        durationMin: Number(params.durationMin || 90),
+        startTs: Math.floor(Date.now() / 1000),
+        notifiedGoal: false, extraMin: 0, noteCode: 0
+      };
+      triggerHaptic('short', `Check-in ${params.className}`);
+      showToast('Đã Check-in — bạn có thể bấm "Thoát tiết kiệm pin" hoặc tắt màn hình!');
+      renderWatch();
+    }
+    function exitSaveBattery() {
+      powerState = 'watchface';
+      triggerHaptic('short', 'Thoát app tiết kiệm pin');
+      showToast('Đã đóng app về mặt đồng hồ (0% pin nền). Mốc Check-in vẫn được lưu!');
+      renderWatch();
+    }
+    function toggleScreenSleep() {
+      if (powerState === 'sleep') {
+        wakeFromSleep();
+      } else {
+        powerState = 'sleep';
+        renderWatch();
+        showToast('Đã tắt màn hình AMOLED tiết kiệm pin. Bạn vẫn có thể tua thời gian rồi chạm mở lại!');
+      }
+    }
+    function wakeFromSleep() {
+      powerState = 'awake';
+      checkGoalNotification();
+      renderWatch();
+    }
+    function reopenAppFromWatchface() {
+      powerState = 'awake';
+      routeStack = [{ page: 'home', params: {} }];
+      checkGoalNotification();
+      renderWatch();
+    }
+    function wakeAndHome() {
+      powerState = 'awake';
+      navigate('home');
+    }
+
+    function openPreNote(sug) {
+      const { params } = currentRoute();
+      triggerHaptic('short', 'Cộng thêm phút');
+      navigate('finish', { actionMode: 'prenote', ...params, suggestedOvertime: sug || 0 });
+    }
+    function openCheckoutFlow(sug) {
+      const { params } = currentRoute();
+      triggerHaptic('short', 'Check-out');
+      navigate('finish', { actionMode: 'checkout', ...params, suggestedOvertime: sug || 0 });
+    }
+    function sessCancel() {
+      if (!ui.confirmCancel) {
+        ui.confirmCancel = true;
+        triggerHaptic('short', 'Chạm lại để hủy');
+        renderWatch();
+        return;
+      }
+      activeSession = null;
+      ui.confirmCancel = false;
+      triggerHaptic('short', 'Đã hủy Check-in');
+      goBack();
+    }
+
+    function finAdjust(d) {
+      ui.extraMin = clampExtra(ui.extraMin + d);
+      if (ui.extraMin > 0 && ui.noteCode === 0) ui.noteCode = 1;
+      if (ui.extraMin === 0 && ui.noteCode === 1) ui.noteCode = 0;
+      renderWatch();
+    }
+    function finSet(v) {
+      ui.extraMin = clampExtra(v);
+      if (ui.extraMin > 0 && ui.noteCode === 0) ui.noteCode = 1;
+      if (ui.extraMin === 0 && ui.noteCode === 1) ui.noteCode = 0;
+      renderWatch();
+    }
+    function finCycleNote() { ui.noteCode = (ui.noteCode + 1) % NOTE_TAGS.length; renderWatch(); }
+    function finSavePreNote() {
+      if (activeSession) {
+        activeSession.extraMin = ui.extraMin;
+        activeSession.noteCode = ui.noteCode;
+        persistAll();
+      }
+      triggerHaptic('short', 'Đã lưu cộng phút');
+      goBack();
+    }
+    function makeRecordId(ts) {
+      return ts.toString(36) + ('000' + Math.floor(Math.random() * 46656).toString(36)).slice(-3);
+    }
+    function finConfirmCheckout() {
+      const { params } = currentRoute();
+      const endSec = Math.floor(Date.now() / 1000);
+      const baseMin = Number(params.durationMin || 90);
+      const startSec = activeSession && activeSession.startTs ? activeSession.startTs : endSec - baseMin * 60;
+      const actualMin = Math.max(1, Math.round((endSec - startSec) / 60));
+
+      const rec = {
+        id: makeRecordId(startSec),
+        classId: params.classId,
+        className: params.className,
+        startTs: startSec,
+        endTs: Math.max(endSec, startSec + actualMin * 60),
+        baseMin,
+        actualMin,
+        extraMin: ui.extraMin,
+        totalMin: Math.max(0, baseMin + ui.extraMin),
+        noteCode: ui.noteCode,
+        synced: 0
+      };
+      activeSession = null;
+      records = [rec, ...records.filter(r => r.id !== rec.id)].sort((a, b) => b.startTs - a.startTs);
+      persistAll();
+      triggerHaptic('double', 'Đã chốt buổi học');
+      const exStr = rec.extraMin !== 0 ? `\nCộng thêm ${formatExtra(rec.extraMin)}` : '';
+      ui.savedBanner = `Đã chốt ${rec.className}\nTổng ${rec.totalMin} phút${exStr}`;
+      renderWatch();
+      showToast('Đã chốt buổi vào Sổ! Cuối ngày bấm "Xuất QR" để đồng bộ gộp lên Sheet.');
+      setTimeout(() => navigate('home'), 1200);
+    }
+
+    function qrPrev() { if (ui.qrPageIdx > 0) { ui.qrPageIdx--; renderWatch(); } }
+    function qrNext() { if (ui.qrPageIdx < ui.qrPages.length - 1) { ui.qrPageIdx++; renderWatch(); } }
+    function qrToggleMode() {
+      if (!syncBaseUrl) return;
+      ui.qrMode = ui.qrMode === 'url' ? 'compact' : 'url';
+      renderWatch();
+    }
+    function qrMarkSynced() {
+      const batch = ui.qrPages[ui.qrPageIdx] || [];
+      const ids = new Set(batch.map(r => r.id));
+      records = records.map(r => ids.has(r.id) ? { ...r, synced: 1 } : r);
+      persistAll();
+      triggerHaptic('double', `Đánh dấu đã quét ${batch.length} buổi`);
+      if (ui.qrPageIdx < ui.qrPages.length - 1) {
+        ui.qrPageIdx++;
+        renderWatch();
+      } else {
+        ui.doneBanner = `Đã đồng bộ\n${batch.length} buổi học`;
+        renderWatch();
+        setTimeout(() => navigate('home'), 1000);
+      }
+    }
+
+    function patchDet(id, fn) {
+      records = records.map(r => {
+        if (r.id !== id) return r;
+        const next = fn({ ...r });
+        next.totalMin = Math.max(0, next.baseMin + next.extraMin);
+        return next;
+      });
+      persistAll();
+      renderWatch();
+    }
+    function detAdjust(id, d) {
+      patchDet(id, r => {
+        r.extraMin = clampExtra(r.extraMin + d);
+        if (r.extraMin > 0 && !r.noteCode) r.noteCode = 1;
+        r.synced = 0;
+        return r;
+      });
+    }
+    function detCycleNote(id) { patchDet(id, r => { r.noteCode = ((r.noteCode || 0) + 1) % NOTE_TAGS.length; r.synced = 0; return r; }); }
+    function detToggleSync(id) { patchDet(id, r => { r.synced = r.synced ? 0 : 1; return r; }); }
+    function detDelete(id) {
+      if (!ui.confirmDelete) { ui.confirmDelete = true; renderWatch(); return; }
+      records = records.filter(r => r.id !== id);
+      persistAll();
+      goBack();
+    }
+
+    // =========================================================================
+    // STUDIO CONTROLS & GOOGLE SHEET SIMULATION
+    // =========================================================================
+    function switchStudioTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.tab-body').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
+    }
+
+    function setZoom(val, btn) {
+      document.documentElement.style.setProperty('--scale', String(val));
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('icoTheme').innerHTML = next === 'dark'
+        ? '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function fastForward(mins) {
+      if (!activeSession) {
+        const c = DEFAULT_CLASSES[0];
+        activeSession = {
+          classId: c.id, className: c.name, durationMin: c.durationMin,
+          startTs: Math.floor(Date.now() / 1000) - mins * 60,
+          notifiedGoal: false, extraMin: 0, noteCode: 0
+        };
+        if (powerState === 'awake') {
+          navigate('session', { classId: c.id, className: c.name, durationMin: c.durationMin });
+        } else {
+          renderWatch();
+        }
+        showToast(`Đã Check-in ${c.name} và tua +${mins} phút`);
+        return;
+      }
+      activeSession.startTs -= mins * 60;
+      if (powerState === 'awake') checkGoalNotification();
+      renderWatch();
+      showToast(`Đã tua thêm +${mins} phút (${powerState === 'awake' ? 'đồng hồ đang mở' : 'đang tiết kiệm pin'})`);
+    }
+
+    function jumpToOvertime(overMin) {
+      if (!activeSession) {
+        const c = DEFAULT_CLASSES[0];
+        activeSession = {
+          classId: c.id, className: c.name, durationMin: c.durationMin,
+          startTs: Math.floor(Date.now() / 1000) - (c.durationMin + overMin) * 60,
+          notifiedGoal: false, extraMin: 0, noteCode: 0
+        };
+        if (powerState === 'awake') {
+          navigate('session', { classId: c.id, className: c.name, durationMin: c.durationMin });
+        } else {
+          renderWatch();
+        }
+      } else {
+        activeSession.startTs = Math.floor(Date.now() / 1000) - (activeSession.durationMin + overMin) * 60;
+        activeSession.notifiedGoal = false;
+        if (powerState === 'awake') checkGoalNotification();
+        renderWatch();
+      }
+      showToast('Đã giả lập dạy lố +17p — mở đồng hồ & bấm CHECK-OUT để thấy tự gợi ý +15p');
+    }
+
+    function checkGoalNotification() {
+      if (!activeSession || activeSession.notifiedGoal || powerState !== 'awake') return;
+      const elapsed = Math.floor(Date.now() / 1000) - activeSession.startTs;
+      if (elapsed >= activeSession.durationMin * 60) {
+        activeSession.notifiedGoal = true;
+        triggerHaptic('double', `Đủ ${activeSession.durationMin} phút`);
+      }
+    }
+
+    function seedSampleSessions() {
+      const now = Math.floor(Date.now() / 1000);
+      const cls = DEFAULT_CLASSES[0];
+      const samples = [
+        { classId: cls.id, className: cls.name, startTs: now - 86400 * 6, baseMin: 120, actualMin: 120, extraMin: 0, noteCode: 0 },
+        { classId: cls.id, className: cls.name, startTs: now - 86400 * 4, baseMin: 120, actualMin: 135, extraMin: 15, noteCode: 1 },
+        { classId: cls.id, className: cls.name, startTs: now - 86400 * 2, baseMin: 120, actualMin: 150, extraMin: 30, noteCode: 3 },
+        { classId: cls.id, className: cls.name, startTs: now - 7200, baseMin: 120, actualMin: 130, extraMin: 10, noteCode: 4 }
+      ].map((s, i) => ({
+        ...s, id: makeRecordId(s.startTs + i), endTs: s.startTs + s.actualMin * 60,
+        totalMin: s.baseMin + s.extraMin, synced: 0
+      }));
+      records = [...samples, ...records];
+      persistAll();
+      navigate('history');
+      showToast('Đã nạp 4 buổi Toán 8 - Nhất Ý (120p) — bấm "XUẤT QR ĐỒNG BỘ (4)" trong Số buổi dạy!');
+    }
+
+    function resetAllData() {
+      records = [];
+      activeSession = null;
+      sheetRows = [];
+      powerState = 'awake';
+      persistAll();
+      renderSheetTable();
+      navigate('home');
+      showToast('Đã đặt lại toàn bộ dữ liệu');
+    }
+
+    function updateSyncUrl(val) {
+      syncBaseUrl = String(val || '').trim();
+      if (!syncBaseUrl) ui.qrMode = 'compact';
+      if (powerState === 'awake' && currentRoute().page === 'qr') renderWatch();
+    }
+
+    function fillDemoUrl() {
+      const demo = 'https://giaovien.github.io/sotay-daythem/';
+      document.getElementById('simSyncUrl').value = demo;
+      updateSyncUrl(demo);
+      showToast('Đã bật nút chuyển QR Link trên đồng hồ');
+    }
+
+    function updateQrInspector(qrText, batch) {
+      const box = document.getElementById('qrPayloadBox');
+      const stPill = document.getElementById('qrStatusPill');
+      const lenPill = document.getElementById('qrLengthPill');
+      const modePill = document.getElementById('qrModePill');
+      const dot = document.getElementById('qrLiveDot');
+      const bScan = document.getElementById('btnSimScan');
+      const bWeb = document.getElementById('btnOpenWebScanner');
+      const bCopy = document.getElementById('btnCopyQr');
+
+      if (!qrText) {
+        box.textContent = 'Không xuất QR lẻ từng buổi. Hãy Check-in → Check-out chốt 1 hoặc nhiều buổi, sau đó bấm nút màu vàng "Xuất QR" trên màn hình chính hoặc Sổ buổi dạy.';
+        stPill.textContent = 'Chưa mở màn hình QR';
+        stPill.className = 'meta-pill';
+        lenPill.textContent = '0 ký tự';
+        modePill.textContent = 'Chế độ: QR Gọn';
+        dot.classList.remove('show');
+        bScan.disabled = bWeb.disabled = bCopy.disabled = true;
+        return;
+      }
+
+      box.textContent = qrText;
+      stPill.textContent = `Đang phát gộp ${batch ? batch.length : 1} buổi`;
+      stPill.className = 'meta-pill ok';
+      lenPill.textContent = `${qrText.length} ký tự ASCII`;
+      modePill.textContent = ui.qrMode === 'url' ? 'Chế độ: QR Link' : 'Chế độ: QR Gọn';
+      dot.classList.add('show');
+      bScan.disabled = bWeb.disabled = bCopy.disabled = false;
+    }
+
+    function simulatePhoneScan() {
+      if (!ui.qrValue) return;
+      const decoded = decodeQrContent(ui.qrValue);
+      if (!decoded.length) return;
+      for (const rec of decoded) {
+        const cat = DEFAULT_CLASSES.find(c => c.id === rec.classId) || { fee: 200000, extraRate: 0 };
+        const totalFee = Math.max(0, cat.fee + rec.extraMin * cat.extraRate);
+        const row = {
+          ...rec,
+          noteLabel: (NOTE_TAGS[rec.noteCode || 0] || NOTE_TAGS[0]).label || '—',
+          totalFee
+        };
+        const idx = sheetRows.findIndex(x => x.id === row.id);
+        if (idx >= 0) sheetRows[idx] = row;
+        else sheetRows.unshift(row);
+      }
+      persistAll();
+      renderSheetTable();
+      switchStudioTab('sheet');
+      triggerHaptic('double', `Đồng bộ ${decoded.length} buổi`);
+      showToast(`Đã ghi ${decoded.length} buổi học vào Google Sheet`);
+    }
+
+    function openRealWebScanner() {
+      if (!ui.qrValue) return;
+      const rawOnly = ui.qrValue.includes('?p=') ? ui.qrValue.split('?p=')[1] : ui.qrValue;
+      window.open(`../web-scanner/index.html?p=${encodeURIComponent(rawOnly)}`, '_blank');
+    }
+
+    async function copyCurrentQr() {
+      if (!ui.qrValue) return;
+      try { await navigator.clipboard.writeText(ui.qrValue); showToast('Đã sao chép chuỗi QR'); } catch (_) {}
+    }
+
+    function renderSheetTable() {
+      const body = document.getElementById('sheetBody');
+      const sumFee = sheetRows.reduce((a, r) => a + Number(r.totalFee || 0), 0);
+      const sumExtra = sheetRows.reduce((a, r) => a + Number(r.extraMin || 0), 0);
+
+      document.getElementById('sheetCountPill').textContent = String(sheetRows.length);
+      document.getElementById('kpiRows').textContent = String(sheetRows.length);
+      document.getElementById('kpiExtra').textContent = formatExtra(sumExtra);
+      document.getElementById('kpiFee').textContent = sumFee.toLocaleString('vi-VN') + 'đ';
+
+      if (!sheetRows.length) {
+        body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:28px 16px;">Chưa có dòng dữ liệu nào. Chốt buổi bằng Check-out, xuất QR đồng bộ trên Band rồi bấm "Quét thử lên Google Sheet".</td></tr>';
+        return;
+      }
+
+      body.innerHTML = sheetRows.map(r => `
+        <tr>
+          <td>
+            <div style="font-weight:700;">${formatDateFull(r.startTs)}</div>
+            <div style="font-size:12px;color:var(--text-secondary);">${formatClock(r.startTs)} – ${formatClock(r.endTs)}</div>
+          </td>
+          <td><strong>${esc(r.className)}</strong></td>
+          <td>${r.totalMin}p <span style="color:var(--text-secondary);font-size:12px;">(${r.baseMin}p)</span></td>
+          <td>${r.extraMin !== 0 ? `<span class="badge-pill b-amber">${formatExtra(r.extraMin)}</span>` : '<span style="color:var(--text-tertiary);">0p</span>'}</td>
+          <td style="color:var(--text-secondary);">${esc(r.noteLabel)}</td>
+          <td style="text-align:right;font-weight:800;font-variant-numeric:tabular-nums;">${Number(r.totalFee || 0).toLocaleString('vi-VN')}đ</td>
+        </tr>`).join('');
+    }
+
+    let dragEl = null, dragStartY = 0, dragStartTop = 0;
+    window.addEventListener('mousemove', e => {
+      if (!dragEl) return;
+      dragEl.scrollTop = dragStartTop - (e.clientY - dragStartY);
+    });
+    window.addEventListener('mouseup', () => { dragEl = null; });
+
+    function attachDragScroll() {
+      document.querySelectorAll('.v-scroll').forEach(el => {
+        el.addEventListener('mousedown', e => {
+          dragEl = el;
+          dragStartY = e.clientY;
+          dragStartTop = el.scrollTop;
+        });
+      });
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    setInterval(() => {
+      if (powerState === 'watchface') {
+        const wf = document.getElementById('wfClock');
+        if (wf) {
+          const d = new Date();
+          wf.innerHTML = `${pad2(d.getHours())}<br>${pad2(d.getMinutes())}`;
+        }
+        return;
+      }
+      if (powerState !== 'awake' || !activeSession) return;
+      const elapsed = Math.max(0, Math.floor(Date.now() / 1000) - activeSession.startTs);
+      const hEl = document.getElementById('liveHomeSub');
+      if (hEl) {
+        const ex = activeSession.extraMin ? ` • ${formatExtra(activeSession.extraMin)}` : '';
+        hEl.textContent = `${formatElapsed(elapsed)}${ex}`;
+      }
+      const sEl = document.getElementById('liveSessTimer');
+      if (sEl) sEl.textContent = formatElapsed(elapsed);
+      const pEl = document.getElementById('liveProgFill');
+      if (pEl) {
+        const goalSec = Math.max(60, activeSession.durationMin * 60);
+        pEl.style.width = `${Math.max(6, Math.round(Math.min(1, elapsed / goalSec) * 150))}px`;
+        if (elapsed >= goalSec) pEl.classList.add('over');
+      }
+      checkGoalNotification();
+    }, 1000);
+
+    renderSheetTable();
+    renderWatch();
+  </script>
+</body>
+</html>

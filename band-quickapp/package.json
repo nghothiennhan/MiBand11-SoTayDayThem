@@ -1,0 +1,15 @@
+{
+  "name": "miband11-sotay-daythem-quickapp",
+  "version": "1.0.0",
+  "description": "Sổ Tay Dạy Thêm cho Xiaomi Smart Band 11 (Vela OS): Check-in, ghi chú cộng thêm phút, xuất QR đồng bộ Google Sheets",
+  "private": true,
+  "scripts": {
+    "build": "aiot build",
+    "release": "aiot release",
+    "test": "node --test tests/quickapp.test.js",
+    "icon": "node scripts/generate-icon.mjs"
+  },
+  "devDependencies": {
+    "aiot-toolkit": "^2.0.5"
+  }
+}

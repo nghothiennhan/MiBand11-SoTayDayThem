@@ -1,0 +1,626 @@
+<template>
+  <div class="root {{ rootClass }}">
+    <div class="header">
+      <div class="back-btn" onclick="goBack">
+        <text class="back-icon" onclick="goBack">‹</text>
+      </div>
+      <text class="class-title">{{ className }}</text>
+    </div>
+
+    <!-- MODE 1A: Ready to Check-in (no other session active) -->
+    <div class="body" if="{{ !isRunning && otherActiveName === '' }}">
+      <div class="hero-card">
+        <text class="hero-kicker">THỜI LƯỢNG CHUẨN</text>
+        <text class="hero-num">{{ durationNum }}</text>
+        <text class="hero-unit">phút / buổi</text>
+      </div>
+
+      <div class="primary-btn start-btn" onclick="startCheckin">
+        <text class="primary-btn-text" onclick="startCheckin">CHECK-IN</text>
+      </div>
+
+      <text class="battery-hint">Sau khi Check-in có thể thoát app hoặc tắt màn hình để tiết kiệm pin.</text>
+    </div>
+
+    <!-- MODE 1B: Another class is currently checked in -->
+    <div class="body" if="{{ !isRunning && otherActiveName !== '' }}">
+      <div class="warn-card">
+        <text class="warn-kicker">ĐANG CHECK-IN LỚP KHÁC</text>
+        <text class="warn-name">{{ otherActiveName }}</text>
+        <text class="warn-desc">Hãy Check-out buổi đang mở trước khi Check-in lớp mới.</text>
+      </div>
+
+      <div class="primary-btn switch-btn" onclick="switchToActiveClass">
+        <text class="primary-btn-text" onclick="switchToActiveClass">MỞ CA ĐANG DẠY</text>
+      </div>
+    </div>
+
+    <!-- MODE 2: Checked in — persists across screen-off & app exit until CHECK-OUT -->
+    <scroll class="body-scroll" scroll-y="true" if="{{ isRunning }}">
+      <div class="body-inner">
+        <div class="timer-card">
+          <text class="timer-badge {{ goalReached ? 'badge-goal' : '' }}">{{ statusHeadline }}</text>
+          <text class="timer-value">{{ elapsedText }}</text>
+          <div class="progress-track">
+            <div class="progress-fill {{ goalReached ? 'fill-over' : '' }}" style="width: {{ progressPx }}px;"></div>
+          </div>
+          <text class="timer-sub">Check-in {{ startClockText }} • {{ durationNum }}p</text>
+        </div>
+
+        <div class="note-summary-pill" if="{{ hasPreNote }}" onclick="openPreNote">
+          <text class="note-summary-text" onclick="openPreNote">{{ preNoteText }}</text>
+        </div>
+
+        <div class="primary-btn checkout-btn" onclick="openCheckoutFlow">
+          <text class="primary-btn-text-light" onclick="openCheckoutFlow">CHECK-OUT</text>
+        </div>
+
+        <div class="save-battery-btn" onclick="exitSaveBattery">
+          <text class="save-battery-text" onclick="exitSaveBattery">Thoát tiết kiệm pin</text>
+        </div>
+
+        <div class="secondary-btn" onclick="openPreNote">
+          <text class="secondary-btn-text" onclick="openPreNote">{{ extraMin !== 0 ? 'Sửa cộng phút' : '+ Cộng thêm phút' }}</text>
+        </div>
+
+        <div class="cancel-btn" onclick="cancelCheckin">
+          <text class="cancel-text" onclick="cancelCheckin">{{ confirmCancel ? 'Chạm lại để hủy' : 'Hủy check-in' }}</text>
+        </div>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import app from '@system.app'
+import router from '@system.router'
+import brightness from '@system.brightness'
+import {
+  clampExtraMin,
+  formatClock,
+  formatElapsed,
+  formatExtraMin,
+  getNoteTag,
+  suggestOvertimeMinutes
+} from '../../common/tutorCore'
+import {
+  loadActiveSession,
+  saveActiveSession,
+  clearActiveSession
+} from '../../common/tutorStore'
+import { vibrateShort, vibrateDouble } from '../../common/hapticHelper'
+import { detectScreenMode } from '../../common/screenProfile'
+
+export default {
+  protected: {
+    classId: '',
+    className: 'Toán 8 - Nhất Ý',
+    durationMin: '120'
+  },
+  private: {
+    durationNum: 120,
+    isRunning: false,
+    startTs: 0,
+    startClockText: '--:--',
+    elapsedText: '00:00:00',
+    statusHeadline: 'ĐANG CHECK-IN',
+    progressPx: 6,
+    goalReached: false,
+    notifiedGoal: false,
+    suggestedOvertime: 0,
+    extraMin: 0,
+    noteCode: 0,
+    hasPreNote: false,
+    preNoteText: '',
+    confirmCancel: false,
+    otherActiveId: '',
+    otherActiveName: '',
+    otherActiveDur: 90,
+    timerId: null,
+    rootClass: ''
+  },
+  onInit() {
+    const self = this
+    const parsedDur = Number(this.durationMin)
+    this.durationNum = !isNaN(parsedDur) && parsedDur >= 15 ? Math.round(parsedDur) : 120
+    detectScreenMode(mode => {
+      if (mode === 'circle') self.rootClass = 'root-circle'
+      else if (mode === 'rect') self.rootClass = 'root-rect'
+    })
+    this.loadSessionState()
+  },
+  onShow() {
+    // Allow natural screen sleep to save Mi Band 11 battery during teaching
+    try {
+      brightness.setKeepScreenOn({ keepScreenOn: false })
+    } catch (e) {}
+    this.loadSessionState()
+  },
+  onHide() {
+    // Stop foreground interval immediately when screen turns off or app backgrounds
+    this.stopTimer()
+  },
+  onDestroy() {
+    this.stopTimer()
+  },
+  loadSessionState() {
+    const self = this
+    loadActiveSession().then(sess => {
+      if (sess && sess.classId === self.classId && sess.startTs) {
+        self.isRunning = true
+        self.startTs = Number(sess.startTs)
+        self.startClockText = formatClock(self.startTs)
+        self.otherActiveId = ''
+        self.otherActiveName = ''
+        self.notifiedGoal = !!sess.notifiedGoal
+        self.extraMin = clampExtraMin(sess.extraMin || 0)
+        self.noteCode = Number(sess.noteCode || 0)
+        self.refreshPreNoteSummary()
+        self.tickTimer()
+        self.startTimer()
+      } else {
+        self.isRunning = false
+        self.stopTimer()
+        self.otherActiveId = sess && sess.classId ? sess.classId : ''
+        self.otherActiveName = sess && sess.className ? sess.className : ''
+        self.otherActiveDur = sess && sess.durationMin ? Number(sess.durationMin) : 90
+      }
+    })
+  },
+  refreshPreNoteSummary() {
+    const tag = getNoteTag(this.noteCode)
+    if (this.extraMin !== 0 || tag.short !== 'Không') {
+      this.hasPreNote = true
+      const parts = []
+      if (this.extraMin !== 0) parts.push(`Cộng ${formatExtraMin(this.extraMin)}`)
+      if (tag.short !== 'Không') parts.push(tag.short)
+      this.preNoteText = parts.join(' • ')
+    } else {
+      this.hasPreNote = false
+      this.preNoteText = ''
+    }
+  },
+  startTimer() {
+    if (this.timerId) return
+    const self = this
+    this.timerId = setInterval(() => {
+      self.tickTimer()
+    }, 1000)
+  },
+  stopTimer() {
+    if (this.timerId) {
+      clearInterval(this.timerId)
+      this.timerId = null
+    }
+  },
+  tickTimer() {
+    if (!this.isRunning || !this.startTs) return
+    const nowSec = Math.floor(Date.now() / 1000)
+    const elapsed = Math.max(0, nowSec - this.startTs)
+    this.elapsedText = formatElapsed(elapsed)
+    const goalSec = Math.max(60, this.durationNum * 60)
+    const ratio = Math.min(1, elapsed / goalSec)
+    this.progressPx = Math.max(6, Math.round(ratio * 150))
+    this.suggestedOvertime = suggestOvertimeMinutes(elapsed, this.durationNum)
+
+    if (elapsed >= goalSec) {
+      this.goalReached = true
+      this.statusHeadline = this.suggestedOvertime > 0
+        ? `ĐỦ GIỜ • LỐ +${this.suggestedOvertime}P`
+        : 'ĐÃ ĐỦ GIỜ CHUẨN'
+      if (!this.notifiedGoal) {
+        this.notifiedGoal = true
+        vibrateDouble()
+        saveActiveSession({
+          classId: this.classId,
+          className: this.className,
+          durationMin: this.durationNum,
+          startTs: this.startTs,
+          notifiedGoal: true,
+          extraMin: this.extraMin,
+          noteCode: this.noteCode
+        })
+      }
+    } else {
+      this.goalReached = false
+      this.statusHeadline = 'ĐANG CHECK-IN'
+    }
+  },
+  startCheckin() {
+    const nowSec = Math.floor(Date.now() / 1000)
+    this.isRunning = true
+    this.startTs = nowSec
+    this.startClockText = formatClock(nowSec)
+    this.elapsedText = '00:00:00'
+    this.progressPx = 6
+    this.goalReached = false
+    this.notifiedGoal = false
+    this.suggestedOvertime = 0
+    this.extraMin = 0
+    this.noteCode = 0
+    this.hasPreNote = false
+    this.confirmCancel = false
+    vibrateShort()
+    try {
+      brightness.setKeepScreenOn({ keepScreenOn: false })
+    } catch (e) {}
+    saveActiveSession({
+      classId: this.classId,
+      className: this.className,
+      durationMin: this.durationNum,
+      startTs: nowSec,
+      notifiedGoal: false,
+      extraMin: 0,
+      noteCode: 0
+    }).then(() => {
+      this.startTimer()
+    })
+  },
+  switchToActiveClass() {
+    if (!this.otherActiveId) return
+    vibrateShort()
+    router.replace({
+      uri: 'pages/session',
+      params: {
+        classId: String(this.otherActiveId),
+        className: String(this.otherActiveName),
+        durationMin: String(this.otherActiveDur || 90)
+      }
+    })
+  },
+  exitSaveBattery() {
+    // Active check-in startTs is safely persisted in @system.storage.
+    // Closing the QuickApp frees RAM and stops all foreground timers to maximize battery.
+    this.stopTimer()
+    vibrateShort()
+    try {
+      brightness.setKeepScreenOn({ keepScreenOn: false })
+    } catch (e) {}
+    try {
+      app.terminate()
+    } catch (e) {
+      if (this.$app && typeof this.$app.exit === 'function') {
+        this.$app.exit()
+      } else {
+        router.back()
+      }
+    }
+  },
+  openPreNote() {
+    vibrateShort()
+    router.push({
+      uri: 'pages/finish',
+      params: {
+        actionMode: 'prenote',
+        classId: String(this.classId),
+        className: String(this.className),
+        durationMin: String(this.durationNum),
+        suggestedOvertime: String(this.suggestedOvertime)
+      }
+    })
+  },
+  openCheckoutFlow() {
+    vibrateShort()
+    router.push({
+      uri: 'pages/finish',
+      params: {
+        actionMode: 'checkout',
+        classId: String(this.classId),
+        className: String(this.className),
+        durationMin: String(this.durationNum),
+        suggestedOvertime: String(this.suggestedOvertime)
+      }
+    })
+  },
+  cancelCheckin() {
+    if (!this.confirmCancel) {
+      this.confirmCancel = true
+      vibrateShort()
+      return
+    }
+    this.stopTimer()
+    this.isRunning = false
+    this.confirmCancel = false
+    clearActiveSession().then(() => {
+      router.back()
+    })
+  },
+  goBack() {
+    router.back()
+  }
+}
+</script>
+
+<style>
+.root {
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+  flex-direction: column;
+  padding-top: 30px;
+  padding-bottom: 22px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.header {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.back-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  background-color: #18181b;
+  justify-content: center;
+  align-items: center;
+  margin-right: 8px;
+}
+
+.back-icon {
+  color: #ffffff;
+  font-size: 22px;
+}
+
+.class-title {
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: bold;
+  flex: 1;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+
+.body {
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.body-scroll {
+  flex: 1;
+  width: 176px;
+  flex-direction: column;
+}
+
+.body-inner {
+  width: 176px;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 12px;
+}
+
+.hero-card {
+  width: 174px;
+  background-color: #14161d;
+  border-radius: 22px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  padding-left: 12px;
+  padding-right: 12px;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.hero-kicker {
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.hero-num {
+  color: #38bdf8;
+  font-size: 48px;
+  font-weight: bold;
+  margin-top: 4px;
+}
+
+.hero-unit {
+  color: #d4d4d8;
+  font-size: 14px;
+}
+
+.battery-hint {
+  width: 168px;
+  color: #9ca3af;
+  font-size: 12px;
+  text-align: center;
+  line-height: 17px;
+  margin-top: 4px;
+}
+
+.warn-card {
+  width: 174px;
+  background-color: #291808;
+  border-radius: 20px;
+  padding: 16px;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.warn-kicker {
+  color: #fbbf24;
+  font-size: 11px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.warn-name {
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: bold;
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.warn-desc {
+  color: #d4d4d8;
+  font-size: 13px;
+  text-align: center;
+  line-height: 18px;
+}
+
+.timer-card {
+  width: 174px;
+  background-color: #0b241d;
+  border-radius: 20px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  padding-left: 12px;
+  padding-right: 12px;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.timer-badge {
+  color: #34d399;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.badge-goal {
+  color: #fbbf24;
+}
+
+.timer-value {
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.progress-track {
+  width: 150px;
+  height: 7px;
+  border-radius: 4px;
+  background-color: #1f3d33;
+  margin-bottom: 8px;
+}
+
+.progress-fill {
+  height: 7px;
+  border-radius: 4px;
+  background-color: #10b981;
+}
+
+.fill-over {
+  background-color: #f59e0b;
+}
+
+.timer-sub {
+  color: #a7f3d0;
+  font-size: 13px;
+}
+
+.note-summary-pill {
+  width: 174px;
+  height: 36px;
+  border-radius: 14px;
+  background-color: #451a03;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.note-summary-text {
+  color: #fbbf24;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.primary-btn {
+  width: 174px;
+  height: 56px;
+  border-radius: 28px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.start-btn {
+  background-color: #10b981;
+}
+
+.switch-btn {
+  background-color: #f59e0b;
+}
+
+.checkout-btn {
+  background-color: #ef4444;
+}
+
+.primary-btn-text {
+  color: #000000;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.primary-btn-text-light {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.save-battery-btn {
+  width: 174px;
+  height: 46px;
+  border-radius: 23px;
+  background-color: #0f293a;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.save-battery-text {
+  color: #38bdf8;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.secondary-btn {
+  width: 174px;
+  height: 44px;
+  border-radius: 22px;
+  background-color: #1f2430;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.secondary-btn-text {
+  color: #e4e4e7;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.cancel-btn {
+  width: 174px;
+  height: 36px;
+  justify-content: center;
+  align-items: center;
+}
+
+.cancel-text {
+  color: #71717a;
+  font-size: 13px;
+}
+
+.root-circle {
+  padding-top: 18px;
+  padding-bottom: 14px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.root-rect {
+  padding-top: 12px;
+  padding-bottom: 10px;
+}
+</style>

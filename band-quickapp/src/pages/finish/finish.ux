@@ -1,0 +1,453 @@
+<template>
+  <div class="root {{ rootClass }}">
+    <div class="header">
+      <div class="back-btn" onclick="goBack">
+        <text class="back-icon" onclick="goBack">‹</text>
+      </div>
+      <text class="title">{{ headerTitle }}</text>
+    </div>
+
+    <div class="toast-box" if="{{ savedBanner !== '' }}">
+      <text class="toast-text">{{ savedBanner }}</text>
+    </div>
+
+    <scroll class="body-scroll" scroll-y="true" if="{{ savedBanner === '' }}">
+      <div class="body">
+        <div class="stepper-card">
+          <text class="step-kicker">CỘNG THÊM PHÚT</text>
+          <text class="step-hero {{ extraValClass }}">{{ extraText }}</text>
+          <text class="step-sub">Tổng buổi: {{ totalPreviewMin }} phút</text>
+
+          <div class="big-step-row">
+            <div class="big-step-btn step-minus" onclick="sub5Extra">
+              <text class="big-step-text" onclick="sub5Extra">-5p</text>
+            </div>
+            <div class="big-step-btn step-plus" onclick="add5Extra">
+              <text class="big-step-text-plus" onclick="add5Extra">+5p</text>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <div class="preset-btn preset-amber" if="{{ suggestedNum > 0 }}" onclick="applySuggested">
+              <text class="preset-text-amber" onclick="applySuggested">+{{ suggestedNum }}</text>
+            </div>
+            <div class="preset-btn" if="{{ suggestedNum === 0 }}" onclick="setExtra15">
+              <text class="preset-text" onclick="setExtra15">+15</text>
+            </div>
+            <div class="preset-btn" onclick="setExtra30">
+              <text class="preset-text" onclick="setExtra30">+30</text>
+            </div>
+            <div class="preset-btn" onclick="resetExtra">
+              <text class="preset-text" onclick="resetExtra">0p</text>
+            </div>
+          </div>
+        </div>
+
+        <div class="note-card" onclick="cycleNoteTag">
+          <text class="note-kicker" onclick="cycleNoteTag">Ghi chú</text>
+          <text class="note-val" onclick="cycleNoteTag">{{ noteShortText }} ›</text>
+        </div>
+
+        <div class="primary-btn" if="{{ actionMode === 'checkout' }}" onclick="confirmCheckout">
+          <text class="primary-btn-text" onclick="confirmCheckout">CHỐT BUỔI HỌC</text>
+        </div>
+
+        <div class="primary-btn" if="{{ actionMode === 'prenote' }}" onclick="savePreNoteAndBack">
+          <text class="primary-btn-text" onclick="savePreNoteAndBack">LƯU GHI CHÚ</text>
+        </div>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+import {
+  createLessonRecord,
+  clampExtraMin,
+  formatExtraMin,
+  getNoteTag,
+  nextNoteCode
+} from '../../common/tutorCore'
+import {
+  addOrUpdateRecord,
+  loadActiveSession,
+  saveActiveSession,
+  clearActiveSession
+} from '../../common/tutorStore'
+import { vibrateShort, vibrateDouble } from '../../common/hapticHelper'
+import { detectScreenMode } from '../../common/screenProfile'
+
+export default {
+  protected: {
+    actionMode: 'checkout',
+    classId: '',
+    className: 'Toán 8 - Nhất Ý',
+    durationMin: '120',
+    suggestedOvertime: '0'
+  },
+  private: {
+    headerTitle: 'Check-out',
+    durationNum: 120,
+    suggestedNum: 0,
+    extraMin: 0,
+    extraText: '0p',
+    extraValClass: '',
+    totalPreviewMin: 120,
+    noteCode: 0,
+    noteShortText: 'Không',
+    savedBanner: '',
+    activeSessionObj: null,
+    rootClass: ''
+  },
+  onInit() {
+    const self = this
+    const parsedDur = Number(this.durationMin)
+    this.durationNum = !isNaN(parsedDur) && parsedDur >= 15 ? Math.round(parsedDur) : 120
+    this.suggestedNum = Math.max(0, Math.round(Number(this.suggestedOvertime || 0)))
+    this.headerTitle = this.actionMode === 'prenote' ? 'Cộng phút' : 'Check-out'
+
+    detectScreenMode(mode => {
+      if (mode === 'circle') self.rootClass = 'root-circle'
+      else if (mode === 'rect') self.rootClass = 'root-rect'
+    })
+
+    loadActiveSession().then(sess => {
+      if (sess && sess.classId === self.classId) {
+        self.activeSessionObj = sess
+        self.extraMin = clampExtraMin(sess.extraMin || 0)
+        self.noteCode = Number(sess.noteCode || 0)
+        if (self.actionMode === 'checkout' && self.extraMin === 0 && self.suggestedNum > 0) {
+          self.extraMin = self.suggestedNum
+          if (self.noteCode === 0) self.noteCode = 1
+        }
+      }
+      self.syncDisplay()
+    })
+  },
+  syncDisplay() {
+    this.extraMin = clampExtraMin(this.extraMin)
+    this.extraText = formatExtraMin(this.extraMin)
+    this.extraValClass = this.extraMin > 0 ? 'val-pos' : (this.extraMin < 0 ? 'val-neg' : '')
+    this.totalPreviewMin = Math.max(0, this.durationNum + this.extraMin)
+    this.noteShortText = getNoteTag(this.noteCode).short
+  },
+  sub5Extra() {
+    vibrateShort()
+    this.extraMin = clampExtraMin(this.extraMin - 5)
+    if (this.extraMin === 0 && this.noteCode === 1) this.noteCode = 0
+    this.syncDisplay()
+  },
+  add5Extra() {
+    vibrateShort()
+    this.extraMin = clampExtraMin(this.extraMin + 5)
+    if (this.extraMin > 0 && this.noteCode === 0) this.noteCode = 1
+    this.syncDisplay()
+  },
+  setExtra15() {
+    vibrateShort()
+    this.extraMin = 15
+    if (this.noteCode === 0) this.noteCode = 1
+    this.syncDisplay()
+  },
+  setExtra30() {
+    vibrateShort()
+    this.extraMin = 30
+    if (this.noteCode === 0) this.noteCode = 1
+    this.syncDisplay()
+  },
+  applySuggested() {
+    if (this.suggestedNum <= 0) return
+    vibrateShort()
+    this.extraMin = clampExtraMin(this.suggestedNum)
+    if (this.noteCode === 0) this.noteCode = 1
+    this.syncDisplay()
+  },
+  resetExtra() {
+    vibrateShort()
+    this.extraMin = 0
+    if (this.noteCode === 1) this.noteCode = 0
+    this.syncDisplay()
+  },
+  cycleNoteTag() {
+    vibrateShort()
+    this.noteCode = nextNoteCode(this.noteCode)
+    this.syncDisplay()
+  },
+  savePreNoteAndBack() {
+    if (!this.activeSessionObj) {
+      router.back()
+      return
+    }
+    vibrateShort()
+    saveActiveSession({
+      classId: this.activeSessionObj.classId,
+      className: this.activeSessionObj.className,
+      durationMin: this.activeSessionObj.durationMin,
+      startTs: this.activeSessionObj.startTs,
+      notifiedGoal: !!this.activeSessionObj.notifiedGoal,
+      extraMin: this.extraMin,
+      noteCode: this.noteCode
+    }).then(() => {
+      router.back()
+    })
+  },
+  confirmCheckout() {
+    const self = this
+    const endSec = Math.floor(Date.now() / 1000)
+    const startSec = this.activeSessionObj && this.activeSessionObj.startTs
+      ? Number(this.activeSessionObj.startTs)
+      : Math.max(0, endSec - this.durationNum * 60)
+    const actualMin = Math.max(1, Math.round((endSec - startSec) / 60))
+
+    const record = createLessonRecord({
+      classId: this.classId,
+      className: this.className,
+      startTs: startSec,
+      endTs: endSec,
+      baseMin: this.durationNum,
+      actualMin,
+      extraMin: this.extraMin,
+      status: 'normal',
+      noteCode: this.noteCode
+    })
+
+    // Finalize check-out and save into Sổ buổi (no per-lesson QR popup)
+    clearActiveSession().then(() => addOrUpdateRecord(record)).then(() => {
+      vibrateDouble()
+      const extraStr = record.extraMin !== 0 ? `\nCộng thêm ${formatExtraMin(record.extraMin)}` : ''
+      self.savedBanner = `Đã chốt ${record.className}\nTổng ${record.totalMin} phút${extraStr}`
+      setTimeout(() => {
+        router.clear()
+        router.replace({ uri: 'pages/home' })
+      }, 1250)
+    })
+  },
+  goBack() {
+    router.back()
+  }
+}
+</script>
+
+<style>
+.root {
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+  flex-direction: column;
+  padding-top: 30px;
+  padding-bottom: 22px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.header {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.back-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  background-color: #18181b;
+  justify-content: center;
+  align-items: center;
+  margin-right: 8px;
+}
+
+.back-icon {
+  color: #ffffff;
+  font-size: 22px;
+}
+
+.title {
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: bold;
+  flex: 1;
+}
+
+.body-scroll {
+  flex: 1;
+  width: 176px;
+  flex-direction: column;
+}
+
+.body {
+  width: 176px;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 14px;
+}
+
+.stepper-card {
+  width: 174px;
+  background-color: #14161d;
+  border-radius: 20px;
+  padding: 12px;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.step-kicker {
+  color: #9ca3af;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.step-hero {
+  color: #ffffff;
+  font-size: 42px;
+  font-weight: bold;
+  margin-top: 2px;
+}
+
+.val-pos {
+  color: #fbbf24;
+}
+
+.val-neg {
+  color: #f87171;
+}
+
+.step-sub {
+  color: #a1a1aa;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.big-step-row {
+  width: 150px;
+  flex-direction: row;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.big-step-btn {
+  width: 71px;
+  height: 50px;
+  border-radius: 16px;
+  justify-content: center;
+  align-items: center;
+}
+
+.step-minus {
+  background-color: #27272a;
+}
+
+.step-plus {
+  background-color: #064e3b;
+}
+
+.big-step-text {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.big-step-text-plus {
+  color: #34d399;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.preset-row {
+  width: 150px;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.preset-btn {
+  width: 46px;
+  height: 36px;
+  border-radius: 12px;
+  background-color: #1f2430;
+  justify-content: center;
+  align-items: center;
+}
+
+.preset-amber {
+  background-color: #451a03;
+}
+
+.preset-text {
+  color: #d4d4d8;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.preset-text-amber {
+  color: #fbbf24;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.note-card {
+  width: 174px;
+  height: 48px;
+  border-radius: 16px;
+  background-color: #14161d;
+  padding-left: 12px;
+  padding-right: 12px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.note-kicker {
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+.note-val {
+  color: #38bdf8;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.primary-btn {
+  width: 174px;
+  height: 54px;
+  border-radius: 27px;
+  background-color: #10b981;
+  justify-content: center;
+  align-items: center;
+}
+
+.primary-btn-text {
+  color: #000000;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.toast-box {
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+}
+
+.toast-text {
+  color: #4ade80;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 26px;
+}
+
+.root-circle {
+  padding-top: 18px;
+  padding-bottom: 14px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.root-rect {
+  padding-top: 12px;
+  padding-bottom: 10px;
+}
+</style>

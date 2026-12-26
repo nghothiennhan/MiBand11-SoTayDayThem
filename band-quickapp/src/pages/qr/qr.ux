@@ -1,0 +1,436 @@
+<template>
+  <div class="root {{ rootClass }}">
+    <div class="header">
+      <div class="back-btn" onclick="goBack">
+        <text class="back-icon" onclick="goBack">‹</text>
+      </div>
+      <text class="title">{{ headerTitle }}</text>
+    </div>
+
+    <div class="done-box" if="{{ doneMessage !== '' }}">
+      <text class="done-text">{{ doneMessage }}</text>
+    </div>
+
+    <div class="empty-box" if="{{ doneMessage === '' && !hasQr }}">
+      <text class="empty-text">Tất cả buổi học đã đồng bộ xong.</text>
+      <div class="back-home-btn" onclick="goBack">
+        <text class="back-home-text" onclick="goBack">Quay lại</text>
+      </div>
+    </div>
+
+    <scroll class="qr-scroll" scroll-y="true" if="{{ doneMessage === '' && hasQr }}">
+      <div class="qr-body">
+        <div class="qr-frame">
+          <qrcode if="{{ qrReady && qrValue !== '' }}" value="{{ qrValue }}" style="width: 160px; height: 160px; color: #000000; background-color: #ffffff;"></qrcode>
+        </div>
+
+        <text class="qr-headline">{{ summaryLine1 }}</text>
+        <text class="qr-sub">{{ summaryLine2 }}</text>
+
+        <div class="pager-row" if="{{ totalPages > 1 }}">
+          <div class="pager-btn" onclick="prevPage">
+            <text class="pager-text" onclick="prevPage">‹ Trước</text>
+          </div>
+          <text class="pager-index">{{ pageIndex + 1 }}/{{ totalPages }}</text>
+          <div class="pager-btn" onclick="nextPage">
+            <text class="pager-text" onclick="nextPage">Tiếp ›</text>
+          </div>
+        </div>
+
+        <div class="mode-btn" if="{{ canToggleUrl }}" onclick="toggleQrMode">
+          <text class="mode-text" onclick="toggleQrMode">{{ qrModeLabel }}</text>
+        </div>
+
+        <div class="confirm-btn" onclick="markCurrentSynced">
+          <text class="confirm-text" onclick="markCurrentSynced">ĐÃ QUÉT XONG</text>
+        </div>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+import brightness from '@system.brightness'
+import { SYNC_BASE_URL, DEFAULT_QR_MODE } from '../../common/appConfig'
+import {
+  getPendingRecords,
+  formatClock,
+  formatDateShort,
+  formatExtraMin
+} from '../../common/tutorCore'
+import {
+  chunkRecordsForQr,
+  buildQrContent
+} from '../../common/qrCodec'
+import {
+  loadRecords,
+  setRecordsSynced
+} from '../../common/tutorStore'
+import { vibrateShort, vibrateDouble } from '../../common/hapticHelper'
+import { detectScreenMode } from '../../common/screenProfile'
+
+export default {
+  private: {
+    headerTitle: 'QR Đồng bộ',
+    hasQr: false,
+    qrReady: false,
+    qrValue: '',
+    qrMode: DEFAULT_QR_MODE === 'url' && SYNC_BASE_URL ? 'url' : 'compact',
+    qrModeLabel: 'QR Gọn (Siêu nét)',
+    canToggleUrl: !!SYNC_BASE_URL,
+    pages: [],
+    pageIndex: 0,
+    totalPages: 0,
+    summaryLine1: '',
+    summaryLine2: '',
+    doneMessage: '',
+    savedBrightness: -1,
+    rootClass: ''
+  },
+  onInit() {
+    const self = this
+    detectScreenMode(mode => {
+      if (mode === 'circle') self.rootClass = 'root-circle'
+      else if (mode === 'rect') self.rootClass = 'root-rect'
+    })
+    this.loadQrPages()
+  },
+  onShow() {
+    this.boostScreenForQr()
+  },
+  onHide() {
+    this.restoreScreen()
+  },
+  onDestroy() {
+    this.restoreScreen()
+  },
+  boostScreenForQr() {
+    const self = this
+    try {
+      brightness.setKeepScreenOn({ keepScreenOn: true })
+    } catch (e) {}
+    try {
+      brightness.getValue({
+        success: data => {
+          const cur = typeof data === 'number' ? data : (data && typeof data.value === 'number' ? data.value : -1)
+          if (self.savedBrightness < 0 && cur >= 0) {
+            self.savedBrightness = cur
+          }
+          try {
+            brightness.setValue({ value: 235 })
+          } catch (err) {}
+        },
+        fail: () => {
+          try {
+            brightness.setValue({ value: 235 })
+          } catch (err) {}
+        }
+      })
+    } catch (e) {}
+  },
+  restoreScreen() {
+    try {
+      brightness.setKeepScreenOn({ keepScreenOn: false })
+    } catch (e) {}
+    if (this.savedBrightness >= 0) {
+      try {
+        brightness.setValue({ value: this.savedBrightness })
+      } catch (e) {}
+    }
+  },
+  loadQrPages() {
+    const self = this
+    // Always export unsynced sessions as batch sync pages (no per-lesson QR flow)
+    loadRecords().then(all => {
+      const pending = getPendingRecords(all)
+      self.pages = chunkRecordsForQr(pending)
+      self.pageIndex = 0
+      self.totalPages = self.pages.length
+      self.renderCurrentPage()
+    })
+  },
+  renderCurrentPage() {
+    const self = this
+    if (!this.pages || this.pages.length === 0) {
+      this.hasQr = false
+      this.qrReady = false
+      this.qrValue = ''
+      return
+    }
+    const safeIdx = Math.max(0, Math.min(this.pageIndex, this.pages.length - 1))
+    this.pageIndex = safeIdx
+    const batch = this.pages[safeIdx] || []
+    if (batch.length === 0) {
+      this.hasQr = false
+      return
+    }
+
+    this.hasQr = true
+    const content = buildQrContent(batch, this.qrMode, SYNC_BASE_URL)
+    this.qrReady = false
+    this.qrValue = content
+    this.qrModeLabel = this.qrMode === 'url' ? 'QR Link (Camera)' : 'QR Gọn (Siêu nét)'
+    this.headerTitle = this.totalPages > 1 ? `QR Đồng bộ ${safeIdx + 1}/${this.totalPages}` : 'QR Đồng bộ'
+
+    if (batch.length === 1) {
+      const r = batch[0]
+      this.summaryLine1 = `1 buổi: ${r.className} (${formatDateShort(r.startTs)})`
+      const extraPart = r.extraMin !== 0 ? ` • ${formatExtraMin(r.extraMin)}` : ''
+      this.summaryLine2 = `${formatClock(r.startTs)} • ${r.totalMin}p${extraPart}`
+    } else {
+      const names = batch.map(r => r.className).join(', ')
+      const sumExtra = batch.reduce((acc, r) => acc + Number(r.extraMin || 0), 0)
+      this.summaryLine1 = `Gộp ${batch.length} buổi: ${names}`
+      this.summaryLine2 = sumExtra !== 0 ? `Tổng cộng thêm: ${formatExtraMin(sumExtra)}` : 'Quét 1 lần đồng bộ lên Sheet'
+    }
+
+    setTimeout(() => {
+      self.qrReady = true
+    }, 35)
+  },
+  toggleQrMode() {
+    if (!this.canToggleUrl) return
+    vibrateShort()
+    this.qrMode = this.qrMode === 'url' ? 'compact' : 'url'
+    this.renderCurrentPage()
+  },
+  prevPage() {
+    if (this.pageIndex <= 0) return
+    vibrateShort()
+    this.pageIndex = this.pageIndex - 1
+    this.renderCurrentPage()
+  },
+  nextPage() {
+    if (this.pageIndex >= this.totalPages - 1) return
+    vibrateShort()
+    this.pageIndex = this.pageIndex + 1
+    this.renderCurrentPage()
+  },
+  markCurrentSynced() {
+    const self = this
+    const batch = this.pages[this.pageIndex] || []
+    if (batch.length === 0) return
+    const ids = batch.map(r => r.id)
+    vibrateDouble()
+    setRecordsSynced(ids, 1).then(() => {
+      if (self.pageIndex < self.totalPages - 1) {
+        self.pageIndex = self.pageIndex + 1
+        self.renderCurrentPage()
+      } else {
+        self.doneMessage = `Đã đồng bộ\n${ids.length} buổi học`
+        setTimeout(() => {
+          router.clear()
+          router.replace({ uri: 'pages/home' })
+        }, 1100)
+      }
+    })
+  },
+  goBack() {
+    router.back()
+  }
+}
+</script>
+
+<style>
+.root {
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+  flex-direction: column;
+  padding-top: 28px;
+  padding-bottom: 20px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.header {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 8px;
+  padding-left: 2px;
+}
+
+.back-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  background-color: #18181b;
+  justify-content: center;
+  align-items: center;
+  margin-right: 8px;
+}
+
+.back-icon {
+  color: #ffffff;
+  font-size: 22px;
+}
+
+.title {
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: bold;
+  flex: 1;
+}
+
+.qr-scroll {
+  flex: 1;
+  width: 180px;
+  flex-direction: column;
+}
+
+.qr-body {
+  width: 180px;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 14px;
+}
+
+.qr-frame {
+  width: 176px;
+  height: 176px;
+  background-color: #ffffff;
+  border-radius: 14px;
+  justify-content: center;
+  align-items: center;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+.qr-headline {
+  width: 172px;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: bold;
+  text-align: center;
+  lines: 2;
+  text-overflow: ellipsis;
+}
+
+.qr-sub {
+  width: 172px;
+  color: #fbbf24;
+  font-size: 13px;
+  font-weight: bold;
+  text-align: center;
+  margin-top: 4px;
+}
+
+.pager-row {
+  width: 174px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.pager-btn {
+  width: 64px;
+  height: 36px;
+  border-radius: 18px;
+  background-color: #1f2430;
+  justify-content: center;
+  align-items: center;
+}
+
+.pager-text {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.pager-index {
+  color: #a1a1aa;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.mode-btn {
+  width: 174px;
+  height: 38px;
+  border-radius: 19px;
+  background-color: #1e293b;
+  justify-content: center;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.mode-text {
+  color: #38bdf8;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.confirm-btn {
+  width: 174px;
+  height: 48px;
+  border-radius: 24px;
+  background-color: #10b981;
+  justify-content: center;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.confirm-text {
+  color: #000000;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.empty-box {
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 14px;
+}
+
+.empty-text {
+  color: #a1a1aa;
+  font-size: 15px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.back-home-btn {
+  width: 144px;
+  height: 42px;
+  border-radius: 21px;
+  background-color: #1f2430;
+  justify-content: center;
+  align-items: center;
+}
+
+.back-home-text {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.done-box {
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+}
+
+.done-text {
+  color: #4ade80;
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 28px;
+}
+
+.root-circle {
+  padding-top: 16px;
+  padding-bottom: 14px;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.root-rect {
+  padding-top: 12px;
+  padding-bottom: 10px;
+}
+</style>

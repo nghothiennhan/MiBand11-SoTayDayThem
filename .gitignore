@@ -1,0 +1,8 @@
+node_modules/
+band-quickapp/node_modules/
+band-quickapp/build/
+band-quickapp/dist/
+band-quickapp/.quickapp/
+.DS_Store
+Thumbs.db
+*.log

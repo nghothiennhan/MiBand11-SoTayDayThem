@@ -1,0 +1,61 @@
+{
+  "package": "com.band11.sotaydaythem",
+  "name": "Sổ Dạy Thêm",
+  "versionName": "1.4.0",
+  "versionCode": 5,
+  "minPlatformVersion": 1000,
+  "icon": "/common/logo.png",
+  "deviceTypeList": [
+    "watch"
+  ],
+  "features": [
+    {
+      "name": "system.app"
+    },
+    {
+      "name": "system.storage"
+    },
+    {
+      "name": "system.brightness"
+    },
+    {
+      "name": "system.vibrator"
+    },
+    {
+      "name": "system.router"
+    },
+    {
+      "name": "system.device"
+    }
+  ],
+  "config": {
+    "logLevel": "log",
+    "designWidth": 192
+  },
+  "router": {
+    "entry": "pages/home",
+    "pages": {
+      "pages/home": {
+        "component": "home"
+      },
+      "pages/session": {
+        "component": "session"
+      },
+      "pages/finish": {
+        "component": "finish"
+      },
+      "pages/qr": {
+        "component": "qr"
+      },
+      "pages/history": {
+        "component": "history"
+      },
+      "pages/detail": {
+        "component": "detail"
+      }
+    }
+  },
+  "display": {
+    "backgroundColor": "#000000"
+  }
+}

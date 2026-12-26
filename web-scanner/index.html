@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#059669">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Sổ Tay Dạy Thêm — Quét QR Mi Band 11</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-muted: #F1F5F9;
+      --surface-hover: #E2E8F0;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-secondary: #475569;
+      --text-tertiary: #64748B;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: #ECFDF5;
+      --primary-border: #A7F3D0;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --sky: #0284C7;
+      --sky-soft: #F0F9FF;
+      --sky-border: #BAE6FD;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --code-bg: #0F172A;
+      --code-text: #A7F3D0;
+      --nav-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #090D16;
+      --surface: #111827;
+      --surface-muted: #1E293B;
+      --surface-hover: #283548;
+      --border: #243045;
+      --border-strong: #334155;
+      --text: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-tertiary: #64748B;
+      --primary: #10B981;
+      --primary-hover: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.14);
+      --primary-border: rgba(16, 185, 129, 0.35);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --sky: #38BDF8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --sky-border: rgba(56, 189, 248, 0.35);
+      --danger: #F87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.36);
+      --code-bg: #060A12;
+      --code-text: #6EE7B7;
+      --nav-bg: rgba(17, 24, 39, 0.94);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 14px 14px calc(92px + env(safe-area-inset-bottom));
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+
+    .icon { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; }
+    .icon-sm { width: 15px; height: 15px; flex-shrink: 0; display: inline-block; }
+    .icon-lg { width: 20px; height: 20px; flex-shrink: 0; display: inline-block; }
+
+    /* FLOATING TOP BAR */
+    .topbar {
+      max-width: 540px;
+      margin: 0 auto 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10B981, #047857);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.26);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .pill-ok { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .pill-ok .pill-dot { background: var(--primary); }
+    .pill-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .pill-warn .pill-dot { background: var(--amber); }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .icon-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sub-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* CAMERA VIEWFINDER */
+    .scanner-stage {
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0B1120;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      display: none;
+    }
+    .scanner-stage.active { display: block; }
+    #qr-reader { width: 100%; }
+
+    /* BUTTONS (>=44px touch targets) */
+    .btn-stack { display: flex; flex-direction: column; gap: 10px; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn, .btn-label {
+      appearance: none;
+      height: 48px;
+      padding: 0 16px;
+      border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled), .btn-label:hover { background: var(--surface-muted); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-full { width: 100%; }
+    .btn-flex { flex: 1; min-width: 140px; }
+    .btn-sm { height: 36px; padding: 0 12px; font-size: 12px; border-radius: 10px; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-soft-sky {
+      background: var(--sky-soft);
+      border-color: var(--sky-border);
+      color: var(--sky);
+    }
+    .btn-soft-sky:hover { background: var(--sky-soft); opacity: 0.88; }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: var(--danger-soft); opacity: 0.88; }
+
+    /* IOS-STYLE TOGGLE SWITCH */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .switch-copy strong { display: block; font-size: 14px; font-weight: 700; }
+    .switch-copy span { display: block; font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    .toggle {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--border-strong);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease;
+    }
+    .toggle input:checked + .toggle-track { background: var(--primary); }
+    .toggle input:checked + .toggle-track::after { transform: translateX(20px); }
+
+    /* FORMS */
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="url"], input[type="number"] {
+      width: 100%;
+      height: 44px;
+      background: var(--surface-muted);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 0 13px;
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+      outline: none;
+    }
+
+    /* COLLAPSIBLE MANUAL FALLBACK */
+    details.accordion {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    details.accordion summary {
+      list-style: none;
+      padding: 15px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    details.accordion summary::-webkit-details-marker { display: none; }
+    details.accordion[open] summary { color: var(--text); border-bottom: 1px solid var(--border); }
+    .accordion-body { padding: 16px 18px; }
+
+    /* PREVIEW CARDS */
+    .preview-item {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .preview-class { font-size: 16px; font-weight: 800; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .badge-emerald { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .badge-sky { background: var(--sky-soft); color: var(--sky); border: 1px solid var(--sky-border); }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .meta-grid strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* KPI STATS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .kpi-val.emerald { color: var(--primary); }
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-lbl { font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-top: 4px; }
+
+    /* HISTORY TIMELINE */
+    .hist-item {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+    .hist-item:last-child { margin-bottom: 0; }
+    .hist-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hist-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .hist-note {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--sky);
+      font-weight: 600;
+    }
+
+    /* MOBILE-FRIENDLY CLASS EDITOR CARDS */
+    .class-card-edit {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .class-edit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .code-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 210px;
+      overflow: auto;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    /* FLOATING BOTTOM TAB BAR */
+    .bottom-nav-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
+      pointer-events: none;
+    }
+
+    .bottom-nav {
+      max-width: 540px;
+      margin: 0 auto;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      pointer-events: auto;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      height: 50px;
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-btn:hover { color: var(--text); }
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .hidden-input { display: none; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(86px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(8px);
+      background: #0F172A;
+      color: #F8FAFC;
+      border: 1px solid var(--primary);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 60;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      max-width: 92vw;
+      text-align: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.err { border-color: var(--danger); color: #FECACA; }
+  </style>
+</head>
+<body>
+  <!-- FLOATING TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+          <path d="M14 14h3v3h-3z"></path>
+          <path d="M20 14v3h-3"></path>
+          <path d="M14 20h7"></path>
+        </svg>
+      </div>
+      <div style="min-width:0;">
+        <h1>Sổ Tay Dạy Thêm</h1>
+        <p>Quét QR Mi Band 11 → Google Sheets</p>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <span id="connPill" class="status-pill pill-warn">
+        <span class="pill-dot"></span>
+        <span id="connText">Chưa nối</span>
+      </span>
+      <button class="icon-btn" onclick="toggleTheme()" aria-label="Đổi giao diện Sáng / Tối" title="Đổi giao diện Sáng / Tối">
+        <svg id="icoTheme" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: QUÉT QR -->
+    <section id="tab-scan" class="tab-panel active">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>Quét mã QR từ Mi Band 11</span>
+          </h2>
+          <span id="camState" class="sub-badge">Sẵn sàng</span>
+        </div>
+
+        <div id="scannerStage" class="scanner-stage">
+          <div id="qr-reader"></div>
+        </div>
+
+        <div class="btn-stack">
+          <button id="btnToggleCam" class="btn btn-primary btn-full" onclick="toggleCamera()">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"></path>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+            </svg>
+            <span id="btnCamLabel">Bật Camera quét QR</span>
+          </button>
+
+          <label class="btn-label btn-soft-sky btn-full" for="qrFileInput">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span>Chụp hoặc chọn ảnh mã QR</span>
+          </label>
+          <input id="qrFileInput" class="hidden-input" type="file" accept="image/*" capture="environment" onchange="scanFromImageFile(this)">
+        </div>
+
+        <div class="switch-row">
+          <div class="switch-copy">
+            <strong>Tự động đồng bộ ngay khi quét</strong>
+            <span>Tắt nếu muốn kiểm tra & gõ thêm ghi chú trước khi lưu</span>
+          </div>
+          <label class="toggle" aria-label="Tự động đồng bộ ngay khi quét">
+            <input type="checkbox" id="chkAutoSync" onchange="saveQuickPrefs()">
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- XEM TRƯỚC & XÁC NHẬN BUỔI HỌC VỪA QUÉT -->
+      <div id="pendingPreviewCard" class="card" style="display: none;">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span>Xác nhận buổi học</span>
+          </h2>
+          <button class="btn btn-sm" onclick="clearPreview()">Đóng</button>
+        </div>
+
+        <div id="previewList"></div>
+
+        <button id="btnSyncPreview" class="btn btn-primary btn-full" onclick="syncPreviewRecords()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 16 12 12 8 16"></polyline>
+            <line x1="12" y1="12" x2="12" y2="21"></line>
+            <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>
+          </svg>
+          <span>Đồng bộ lên Google Sheet</span>
+        </button>
+      </div>
+
+      <!-- NHẬP THỦ CÔNG (GỌN GÀNG TRONG ACCORDION) -->
+      <details class="accordion">
+        <summary>
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+              <rect x="8" y="2" width="8" height="4" rx="1"></rect>
+            </svg>
+            <span>Nhập hoặc dán chuỗi QR dự phòng</span>
+          </span>
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </summary>
+        <div class="accordion-body">
+          <div class="field">
+            <label for="manualQrInput">Chuỗi mã QR (ST1~... hoặc STB1!...)</label>
+            <input id="manualQrInput" type="text" placeholder="Dán chuỗi QR hoặc link ?p=...">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-flex" onclick="handleManualQr()">Giải mã</button>
+            <button class="btn btn-soft-sky" onclick="loadDemoQr()">Thử mã mẫu</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- TAB 2: SỔ BUỔI & HÀNG ĐỢI -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <span>Thống kê tháng này</span>
+          </h2>
+          <a id="openSheetLink" href="#" target="_blank" rel="noopener" style="display:none; color:var(--primary); font-size:12px; font-weight:700; text-decoration:none; align-items:center; gap:4px;">
+            <span>Mở Sheet</span>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          </a>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div id="stSessions" class="kpi-val">0</div>
+            <div class="kpi-lbl">Buổi dạy</div>
+          </div>
+          <div class="kpi-box">
+            <div id="stExtra" class="kpi-val amber">0p</div>
+            <div class="kpi-lbl">Cộng thêm</div>
+          </div>
+          <div class="kpi-box">
+            <div id="stFee" class="kpi-val emerald">0đ</div>
+            <div class="kpi-lbl">Học phí</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnSyncQueue" class="btn btn-primary btn-flex" onclick="syncAllUnsynced()">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span id="syncQueueLabel">Đồng bộ hàng đợi (0)</span>
+          </button>
+          <button class="btn" onclick="exportCsv()">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Lịch sử đã quét</h2>
+          <button class="btn btn-sm btn-danger" onclick="clearSyncedHistory()">Dọn đã sync</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CÀI ĐẶT -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+            </svg>
+            <span>Kết nối Google Sheets</span>
+          </h2>
+        </div>
+        <div class="field">
+          <label for="inpGasUrl">URL Google Apps Script Web App (/exec)</label>
+          <input id="inpGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <div class="field">
+          <label for="inpSecret">Mã bí mật (SECRET_TOKEN — tùy chọn)</label>
+          <input id="inpSecret" type="text" placeholder="Để trống nếu không đặt mật khẩu">
+        </div>
+        <div class="field">
+          <label for="inpSheetUrl">Link file Google Sheet (để mở nhanh)</label>
+          <input id="inpSheetUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/...">
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-flex" onclick="saveSettings()">Lưu cài đặt</button>
+          <button class="btn btn-soft-sky btn-flex" onclick="testGasConnection()">Kiểm tra kết nối</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Lớp học & Mức học phí</h2>
+          <button class="btn btn-sm" onclick="addClassRow()">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>Thêm lớp</span>
+          </button>
+        </div>
+        <div id="classTable"></div>
+        <button class="btn btn-primary btn-full" style="margin-top:6px;" onclick="saveClassCatalog()">Lưu bảng lớp & học phí</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Cấu hình appConfig.js cho Band</h2>
+          <button class="btn btn-sm btn-soft-sky" onclick="copyBandConfig()">Sao chép</button>
+        </div>
+        <p style="font-size:12px; color:var(--text-secondary); margin:0 0 10px; line-height:1.5;">
+          Dán vào <code>band-quickapp/src/common/appConfig.js</code> trước khi chạy <code>npm run build</code> nếu bạn thêm hoặc sửa lớp mới.
+        </p>
+        <div id="bandConfigPreview" class="code-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FLOATING BOTTOM NAVIGATION -->
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav" aria-label="Điều hướng chính">
+      <button class="nav-btn active" data-tab="scan" onclick="switchTab('scan')">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"></path>
+          <line x1="7" y1="12" x2="17" y2="12"></line>
+        </svg>
+        <span>Quét QR</span>
+      </button>
+
+      <button class="nav-btn" data-tab="history" onclick="switchTab('history')">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>Số buổi</span>
+      </button>
+
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Cài đặt</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+    const NOTE_TAGS = [
+      { code: 0, short: 'Không', label: '' },
+      { code: 1, short: 'Dạy lố', label: 'Dạy lố giờ' },
+      { code: 2, short: 'Bù giờ', label: 'Bù giờ buổi trước' },
+      { code: 3, short: 'Ôn thi', label: 'Ôn thi / Kiểm tra' },
+      { code: 4, short: 'Chữa bài', label: 'Chữa bài tập thêm' },
+      { code: 5, short: 'HS muộn', label: 'HS đến muộn / dạy bù' },
+      { code: 6, short: 'Phụ đạo', label: 'Phụ đạo thêm' }
+    ];
+
+    const DEFAULT_CATALOG = [
+      { id: 'T8NY', name: 'Toán 8 - Nhất Ý', schedule: 'Toán 8', durationMin: 120, feePerSession: 200000, extraRatePerMin: 2000 }
+    ];
+
+    function utf8ToBase64Url(str) {
+      const text = String(str || '');
+      const bytes = [];
+      for (let i = 0; i < text.length; i++) {
+        let code = text.charCodeAt(i);
+        if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
+          const next = text.charCodeAt(i + 1);
+          if (next >= 0xdc00 && next <= 0xdfff) {
+            code = ((code - 0xd800) << 10) + (next - 0xdc00) + 0x10000;
+            i++;
+          }
+        }
+        if (code < 0x80) bytes.push(code);
+        else if (code < 0x800) bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+        else if (code < 0x10000) bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+        else bytes.push(0xf0 | (code >> 18), 0x80 | ((code >> 12) & 0x3f), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+      }
+      let out = '';
+      for (let i = 0; i < bytes.length; i += 3) {
+        const b0 = bytes[i], has1 = i + 1 < bytes.length, has2 = i + 2 < bytes.length;
+        const b1 = has1 ? bytes[i + 1] : 0, b2 = has2 ? bytes[i + 2] : 0;
+        out += B64_CHARS[b0 >> 2] + B64_CHARS[((b0 & 3) << 4) | (b1 >> 4)];
+        if (has1) out += B64_CHARS[((b1 & 15) << 2) | (b2 >> 6)];
+        if (has2) out += B64_CHARS[b2 & 63];
+      }
+      return out;
+    }
+
+    function base64UrlToUtf8(b64) {
+      const clean = String(b64 || '').replace(/[^A-Za-z0-9\-_]/g, '');
+      if (!clean) return '';
+      const bytes = [];
+      let i = 0;
+      while (i < clean.length) {
+        const c0 = B64_CHARS.indexOf(clean[i++]);
+        const c1 = i < clean.length ? B64_CHARS.indexOf(clean[i++]) : -1;
+        const c2 = i < clean.length ? B64_CHARS.indexOf(clean[i++]) : -1;
+        const c3 = i < clean.length ? B64_CHARS.indexOf(clean[i++]) : -1;
+        if (c0 < 0 || c1 < 0) break;
+        bytes.push((c0 << 2) | (c1 >> 4));
+        if (c2 >= 0) bytes.push(((c1 & 15) << 4) | (c2 >> 2));
+        if (c3 >= 0) bytes.push(((c2 & 3) << 6) | c3);
+      }
+      let out = '', j = 0;
+      while (j < bytes.length) {
+        const b0 = bytes[j++];
+        if (b0 < 0x80) out += String.fromCharCode(b0);
+        else if ((b0 & 0xe0) === 0xc0 && j < bytes.length) out += String.fromCharCode(((b0 & 0x1f) << 6) | (bytes[j++] & 0x3f));
+        else if ((b0 & 0xf0) === 0xe0 && j + 1 < bytes.length) {
+          const b1 = bytes[j++], b2 = bytes[j++];
+          out += String.fromCharCode(((b0 & 0x0f) << 12) | ((b1 & 0x3f) << 6) | (b2 & 0x3f));
+        } else if ((b0 & 0xf8) === 0xf0 && j + 2 < bytes.length) {
+          const b1 = bytes[j++], b2 = bytes[j++], b3 = bytes[j++];
+          const cp = (((b0 & 0x07) << 18) | ((b1 & 0x3f) << 12) | ((b2 & 0x3f) << 6) | (b3 & 0x3f)) - 0x10000;
+          out += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff));
+        }
+      }
+      return out;
+    }
+
+    function decodeRecordBody(body) {
+      const parts = String(body || '').split('~');
+      if (parts.length < 8) return null;
+      const id = parts[0];
+      const classId = parts[1] || 'T8NY';
+      const startTs = parseInt(parts[2], 36);
+      if (!id || isNaN(startTs) || startTs <= 0) return null;
+      const baseMin = parseInt(parts[3], 10) || 120;
+      const actualMin = isNaN(parseInt(parts[4], 10)) ? baseMin : parseInt(parts[4], 10);
+      const extraMin = parseInt(parts[5], 10) || 0;
+      const noteCode = Math.max(0, Math.min(NOTE_TAGS.length - 1, parseInt(parts[7], 10) || 0));
+      const className = parts[8] ? base64UrlToUtf8(parts[8]) : classId;
+      const endTs = startTs + Math.max(0, actualMin) * 60;
+      const totalMin = Math.max(0, baseMin + extraMin);
+
+      return enrichRecord({
+        id,
+        classId,
+        className: className || classId,
+        startTs,
+        endTs,
+        baseMin,
+        actualMin,
+        extraMin,
+        totalMin,
+        noteCode,
+        bandNote: (NOTE_TAGS[noteCode] || NOTE_TAGS[0]).label,
+        detailNote: '',
+        source: 'Mi Band 11 QR',
+        synced: false
+      });
+    }
+
+    function decodeQrContent(rawInput) {
+      let raw = String(rawInput || '').trim();
+      if (!raw) return [];
+      if (raw.startsWith('http://') || raw.startsWith('https://')) {
+        const m = raw.match(/[?&]p=([^&#]+)/);
+        if (m && m[1]) {
+          try { raw = decodeURIComponent(m[1]); } catch (_) { raw = m[1]; }
+        }
+      }
+      if (raw.startsWith('ST1~')) {
+        const r = decodeRecordBody(raw.slice(4));
+        return r ? [r] : [];
+      }
+      if (raw.startsWith('STB1!')) {
+        return raw.slice(5).split('!').map(decodeRecordBody).filter(Boolean);
+      }
+      return [];
+    }
+
+    const LS_SETTINGS = 'sotay_scanner_settings_v2';
+    const LS_CATALOG = 'sotay_scanner_catalog_v3';
+    const LS_RECORDS = 'sotay_scanner_records_v2';
+    const LS_THEME = 'sotay_scanner_theme_v1';
+
+    let settings = loadJson(LS_SETTINGS, { gasUrl: '', secret: '', sheetUrl: '', autoSync: false });
+    let catalog = loadJson(LS_CATALOG, DEFAULT_CATALOG);
+    let savedRecords = loadJson(LS_RECORDS, []);
+    let previewRecords = [];
+    let html5Qr = null;
+    let cameraRunning = false;
+    let lastScanText = '';
+    let lastScanAt = 0;
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch (_) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveJson(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function pad2(n) { return String(Math.floor(Math.abs(n))).padStart(2, '0'); }
+    function formatDate(tsSec) {
+      const d = new Date(tsSec * 1000);
+      return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+    function formatWeekday(tsSec) {
+      return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(tsSec * 1000).getDay()];
+    }
+    function formatTime(tsSec) {
+      const d = new Date(tsSec * 1000);
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+    function formatVnd(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
+    function formatExtra(n) {
+      const v = Number(n || 0);
+      return v > 0 ? `+${v}p` : (v < 0 ? `${v}p` : '0p');
+    }
+
+    function findCatalogItem(classId, className) {
+      const byId = catalog.find(c => String(c.id).toUpperCase() === String(classId || '').toUpperCase());
+      if (byId) return byId;
+      return catalog.find(c => String(c.name).trim().toLowerCase() === String(className || '').trim().toLowerCase()) || null;
+    }
+
+    function enrichRecord(rec) {
+      const cat = findCatalogItem(rec.classId, rec.className);
+      const baseFee = Number(cat ? cat.feePerSession : 0);
+      const rate = Number(cat ? cat.extraRatePerMin : 0);
+      const extraFee = Math.round(Number(rec.extraMin || 0) * rate);
+      const totalFee = Math.max(0, baseFee + extraFee);
+
+      return {
+        ...rec,
+        className: rec.className || (cat ? cat.name : rec.classId),
+        date: formatDate(rec.startTs),
+        weekday: formatWeekday(rec.startTs),
+        startTime: formatTime(rec.startTs),
+        endTime: formatTime(rec.endTs),
+        baseFee,
+        extraFee,
+        totalFee
+      };
+    }
+
+    function recalcPreviewRecord(idx) {
+      const rec = previewRecords[idx];
+      if (!rec) return;
+      rec.totalMin = Math.max(0, Number(rec.baseMin || 120) + Number(rec.extraMin || 0));
+      previewRecords[idx] = enrichRecord(rec);
+    }
+
+    // THEME
+    function applyTheme(theme) {
+      if (document.documentElement) {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+      const ico = document.getElementById('icoTheme');
+      if (ico) {
+        ico.innerHTML = theme === 'dark'
+          ? '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      }
+    }
+
+    function toggleTheme() {
+      const cur = (document.documentElement && document.documentElement.getAttribute('data-theme')) || 'light';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(LS_THEME, next);
+      applyTheme(next);
+    }
+
+    // CAMERA SCANNER
+    async function toggleCamera() {
+      if (cameraRunning) {
+        await stopCamera();
+        return;
+      }
+      if (typeof Html5Qrcode === 'undefined') {
+        showToast('Không tải được thư viện camera. Hãy dùng nút Chụp/Chọn ảnh QR.', true);
+        return;
+      }
+      document.getElementById('scannerStage').classList.add('active');
+      document.getElementById('camState').textContent = 'Đang mở...';
+
+      try {
+        if (!html5Qr) html5Qr = new Html5Qrcode('qr-reader');
+        await html5Qr.start(
+          { facingMode: 'environment' },
+          { fps: 12, qrbox: { width: 240, height: 240 }, aspectRatio: 1.0 },
+          onQrDecoded,
+          () => {}
+        );
+        cameraRunning = true;
+        document.getElementById('btnCamLabel').textContent = 'Tắt Camera';
+        document.getElementById('camState').textContent = 'Đang quét...';
+      } catch (_) {
+        document.getElementById('scannerStage').classList.remove('active');
+        document.getElementById('camState').textContent = 'Cần HTTPS';
+        showToast('Trình duyệt chặn camera live (cần HTTPS). Dùng nút "Chụp hoặc chọn ảnh mã QR" nhé!', true);
+      }
+    }
+
+    async function stopCamera() {
+      if (html5Qr && cameraRunning) {
+        try { await html5Qr.stop(); } catch (_) {}
+      }
+      cameraRunning = false;
+      document.getElementById('scannerStage').classList.remove('active');
+      document.getElementById('btnCamLabel').textContent = 'Bật Camera quét QR';
+      document.getElementById('camState').textContent = 'Sẵn sàng';
+    }
+
+    async function scanFromImageFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (typeof Html5Qrcode === 'undefined') {
+        showToast('Chưa tải được thư viện giải mã QR.', true);
+        return;
+      }
+      try {
+        await stopCamera();
+        const scanner = new Html5Qrcode('qr-reader');
+        const decoded = await scanner.scanFile(file, false);
+        onQrDecoded(decoded);
+      } catch (_) {
+        showToast('Không nhận diện được mã QR trong ảnh. Hãy chụp gần và rõ hơn.', true);
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function playBeep() {
+      try {
+        if (navigator.vibrate) navigator.vibrate(70);
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 920;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 110);
+      } catch (_) {}
+    }
+
+    function onQrDecoded(decodedText) {
+      const now = Date.now();
+      if (decodedText === lastScanText && now - lastScanAt < 2500) return;
+      lastScanText = decodedText;
+      lastScanAt = now;
+
+      const records = decodeQrContent(decodedText);
+      if (records.length === 0) {
+        showToast('Mã QR không đúng định dạng Sổ Tay Dạy Thêm.', true);
+        return;
+      }
+
+      playBeep();
+      stopCamera();
+      previewRecords = records;
+      renderPreview();
+      showToast(`Đã đọc ${records.length} buổi học từ Mi Band 11`);
+
+      if (settings.autoSync && settings.gasUrl) {
+        syncPreviewRecords();
+      }
+    }
+
+    function handleManualQr() {
+      const raw = document.getElementById('manualQrInput').value.trim();
+      if (!raw) {
+        showToast('Vui lòng dán chuỗi QR trước.', true);
+        return;
+      }
+      onQrDecoded(raw);
+    }
+
+    function loadDemoQr() {
+      const nowSec = Math.floor(Date.now() / 1000) - 8100;
+      const ts36 = nowSec.toString(36);
+      const demo = `ST1~${ts36}dm1~T8NY~${ts36}~120~135~15~N~1~${utf8ToBase64Url('Toán 8 - Nhất Ý')}`;
+      document.getElementById('manualQrInput').value = demo;
+      onQrDecoded(demo);
+    }
+
+    // PREVIEW & SYNC
+    function renderPreview() {
+      const card = document.getElementById('pendingPreviewCard');
+      const listEl = document.getElementById('previewList');
+      if (!previewRecords.length) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+      listEl.innerHTML = previewRecords.map((r, idx) => {
+        const pill = Number(r.extraMin || 0) !== 0
+          ? `<span class="badge badge-amber">${formatExtra(r.extraMin)}</span>`
+          : `<span class="badge badge-sky">${r.totalMin} phút</span>`;
+        return `
+          <div class="preview-item">
+            <div class="preview-head">
+              <span class="preview-class">${escapeHtml(r.className)}</span>
+              ${pill}
+            </div>
+            <div class="meta-grid">
+              <div>Ngày: <strong>${r.weekday}, ${r.date}</strong></div>
+              <div>Giờ: <strong>${r.startTime} – ${r.endTime}</strong></div>
+              <div>Chuẩn / Thực: <strong>${r.baseMin}p / ${r.actualMin}p</strong></div>
+              <div>Tổng tính: <strong>${r.totalMin} phút</strong></div>
+              <div>Học phí CB: <strong>${formatVnd(r.baseFee)}</strong></div>
+              <div>Tổng thu: <strong style="color:var(--primary);">${formatVnd(r.totalFee)}</strong></div>
+            </div>
+            <div class="two-col">
+              <div class="field" style="margin:0;">
+                <label>Cộng thêm (phút)</label>
+                <input type="number" step="5" value="${r.extraMin}" onchange="updatePreviewExtra(${idx}, this.value)">
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Nhãn từ Band</label>
+                <input type="text" value="${escapeHtml(r.bandNote)}" onchange="updatePreviewBandNote(${idx}, this.value)">
+              </div>
+            </div>
+            <div class="field" style="margin:0;">
+              <label>Ghi chú chi tiết (bổ sung trên điện thoại)</label>
+              <input type="text" value="${escapeHtml(r.detailNote)}" placeholder="VD: Làm tốt bài tập, dặn ôn chương 2..." oninput="updatePreviewDetailNote(${idx}, this.value)">
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function updatePreviewExtra(idx, val) {
+      if (!previewRecords[idx]) return;
+      previewRecords[idx].extraMin = Math.round(Number(val) || 0);
+      recalcPreviewRecord(idx);
+      renderPreview();
+    }
+    function updatePreviewBandNote(idx, val) {
+      if (previewRecords[idx]) previewRecords[idx].bandNote = String(val || '').trim();
+    }
+    function updatePreviewDetailNote(idx, val) {
+      if (previewRecords[idx]) previewRecords[idx].detailNote = String(val || '').trim();
+    }
+    function clearPreview() {
+      previewRecords = [];
+      renderPreview();
+    }
+
+    function upsertLocalRecords(list, syncedFlag) {
+      const map = new Map(savedRecords.map(r => [r.id, r]));
+      list.forEach(r => map.set(r.id, { ...r, synced: syncedFlag, updatedAt: Date.now() }));
+      savedRecords = Array.from(map.values()).sort((a, b) => b.startTs - a.startTs).slice(0, 300);
+      saveJson(LS_RECORDS, savedRecords);
+      renderHistory();
+    }
+
+    async function postToGas(payload) {
+      if (!settings.gasUrl) {
+        throw new Error('Chưa nhập URL Google Apps Script trong tab Cài đặt.');
+      }
+      const res = await fetch(settings.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, secret: settings.secret || '' })
+      });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch (_) {
+        throw new Error('Phản hồi không hợp lệ từ Apps Script. Kiểm tra quyền "Bất kỳ ai (Anyone)".');
+      }
+      if (!data.ok) throw new Error(data.error || 'Apps Script báo lỗi.');
+      return data;
+    }
+
+    async function syncPreviewRecords() {
+      if (!previewRecords.length) return;
+      const btn = document.getElementById('btnSyncPreview');
+      btn.disabled = true;
+      const batch = previewRecords.map(r => enrichRecord(r));
+      try {
+        const res = await postToGas({ action: 'sync_records', records: batch });
+        upsertLocalRecords(batch, true);
+        clearPreview();
+        document.getElementById('manualQrInput').value = '';
+        showToast(`Đồng bộ thành công! Thêm ${res.inserted || 0}, cập nhật ${res.updated || 0}.`);
+      } catch (err) {
+        upsertLocalRecords(batch, false);
+        showToast(`Đã lưu hàng đợi offline (${err.message})`, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function syncAllUnsynced() {
+      const pending = savedRecords.filter(r => !r.synced);
+      if (!pending.length) {
+        showToast('Tất cả buổi học đã được đồng bộ rồi.');
+        return;
+      }
+      const btn = document.getElementById('btnSyncQueue');
+      btn.disabled = true;
+      try {
+        const res = await postToGas({ action: 'sync_records', records: pending });
+        upsertLocalRecords(pending, true);
+        showToast(`Đã đồng bộ ${pending.length} buổi (Thêm ${res.inserted || 0}, cập nhật ${res.updated || 0}).`);
+      } catch (err) {
+        showToast(`Lỗi đồng bộ: ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        renderHistory();
+      }
+    }
+
+    // HISTORY & CSV
+    function renderHistory() {
+      const now = new Date();
+      const curY = now.getFullYear(), curM = now.getMonth();
+      let sessions = 0, extraSum = 0, feeSum = 0, pendingCount = 0;
+
+      savedRecords.forEach(r => {
+        if (!r.synced) pendingCount++;
+        const d = new Date(r.startTs * 1000);
+        if (d.getFullYear() === curY && d.getMonth() === curM) {
+          sessions++;
+          extraSum += Number(r.extraMin || 0);
+          feeSum += Number(r.totalFee || 0);
+        }
+      });
+
+      document.getElementById('stSessions').textContent = String(sessions);
+      document.getElementById('stExtra').textContent = formatExtra(extraSum);
+      document.getElementById('stFee').textContent = formatVnd(feeSum);
+      document.getElementById('syncQueueLabel').textContent = `Đồng bộ hàng đợi (${pendingCount})`;
+
+      const sheetLink = document.getElementById('openSheetLink');
+      if (settings.sheetUrl) {
+        sheetLink.href = settings.sheetUrl;
+        sheetLink.style.display = 'inline-flex';
+      } else {
+        sheetLink.style.display = 'none';
+      }
+
+      const listEl = document.getElementById('historyList');
+      if (!savedRecords.length) {
+        listEl.innerHTML = '<div class="empty-state">Chưa có buổi học nào được quét trên thiết bị này.</div>';
+        return;
+      }
+
+      listEl.innerHTML = savedRecords.map(r => {
+        const extraPill = Number(r.extraMin || 0) !== 0
+          ? `<span class="badge badge-amber">${formatExtra(r.extraMin)}</span>` : '';
+        const syncPill = r.synced
+          ? '<span class="badge badge-emerald">Đã lên Sheet</span>'
+          : '<span class="badge badge-amber">Chờ mạng</span>';
+        const noteAll = [r.bandNote, r.detailNote].filter(Boolean).join(' • ');
+        return `
+          <div class="hist-item">
+            <div class="hist-top">
+              <strong style="font-size:15px;">${escapeHtml(r.className)}</strong>
+              <div style="display:flex;gap:6px;align-items:center;">${extraPill}${syncPill}</div>
+            </div>
+            <div class="hist-meta">
+              ${r.weekday}, ${r.date} • ${r.startTime}–${r.endTime} • Tổng <strong>${r.totalMin}p</strong> • <strong style="color:var(--primary);">${formatVnd(r.totalFee)}</strong>
+            </div>
+            ${noteAll ? `<div class="hist-note">${escapeHtml(noteAll)}</div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function clearSyncedHistory() {
+      savedRecords = savedRecords.filter(r => !r.synced);
+      saveJson(LS_RECORDS, savedRecords);
+      renderHistory();
+      showToast('Đã dọn danh sách đã đồng bộ trên máy.');
+    }
+
+    function exportCsv() {
+      if (!savedRecords.length) {
+        showToast('Chưa có dữ liệu để xuất CSV.', true);
+        return;
+      }
+      const headers = ['Record ID', 'Ngày', 'Thứ', 'Mã lớp', 'Tên lớp', 'Giờ vào', 'Giờ ra', 'Chuẩn (p)', 'Thực dạy (p)', 'Cộng thêm (p)', 'Tổng tính (p)', 'Nhãn Band', 'Ghi chú chi tiết', 'Tổng học phí'];
+      const rows = savedRecords.map(r => [
+        r.id, r.date, r.weekday, r.classId, r.className, r.startTime, r.endTime,
+        r.baseMin, r.actualMin, r.extraMin, r.totalMin,
+        r.bandNote || '', r.detailNote || '', r.totalFee || 0
+      ]);
+      const csv = '\uFEFF' + [headers, ...rows].map(row =>
+        row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+      ).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `so-tay-day-them-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // SETTINGS & CLASS CARDS
+    function renderSettings() {
+      document.getElementById('inpGasUrl').value = settings.gasUrl || '';
+      document.getElementById('inpSecret').value = settings.secret || '';
+      document.getElementById('inpSheetUrl').value = settings.sheetUrl || '';
+      document.getElementById('chkAutoSync').checked = !!settings.autoSync;
+
+      const pill = document.getElementById('connPill');
+      const txt = document.getElementById('connText');
+      if (settings.gasUrl) {
+        pill.className = 'status-pill pill-ok';
+        txt.textContent = 'Đã nối Sheet';
+      } else {
+        pill.className = 'status-pill pill-warn';
+        txt.textContent = 'Chưa nối';
+      }
+
+      renderClassTable();
+      renderBandConfigSnippet();
+    }
+
+    function saveQuickPrefs() {
+      settings.autoSync = document.getElementById('chkAutoSync').checked;
+      saveJson(LS_SETTINGS, settings);
+    }
+
+    function saveSettings() {
+      settings.gasUrl = document.getElementById('inpGasUrl').value.trim();
+      settings.secret = document.getElementById('inpSecret').value.trim();
+      settings.sheetUrl = document.getElementById('inpSheetUrl').value.trim();
+      saveJson(LS_SETTINGS, settings);
+      renderSettings();
+      renderHistory();
+      showToast('Đã lưu cấu hình Google Sheets.');
+    }
+
+    async function testGasConnection() {
+      saveSettings();
+      try {
+        const res = await postToGas({ action: 'ping' });
+        showToast(`Kết nối thành công! Sheet: ${res.sheetName || 'SoDayThem'} (${res.rowCount || 0} buổi).`);
+      } catch (err) {
+        showToast(`Lỗi kết nối: ${err.message}`, true);
+      }
+    }
+
+    function renderClassTable() {
+      const box = document.getElementById('classTable');
+      box.innerHTML = catalog.map((c, idx) => `
+        <div class="class-card-edit">
+          <div class="class-edit-head">
+            <span>Lớp #${idx + 1}</span>
+            ${catalog.length > 1 ? `<button class="btn btn-sm btn-danger" onclick="removeClassRow(${idx})">Xóa</button>` : ''}
+          </div>
+          <div class="two-col">
+            <div class="field" style="margin:0;">
+              <label>Mã lớp (ngắn)</label>
+              <input type="text" value="${escapeHtml(c.id)}" onchange="catalog[${idx}].id=this.value.trim().toUpperCase()">
+            </div>
+            <div class="field" style="margin:0;">
+              <label>Thời lượng chuẩn (phút)</label>
+              <input type="number" value="${c.durationMin}" onchange="catalog[${idx}].durationMin=Number(this.value)||120">
+            </div>
+          </div>
+          <div class="field">
+            <label>Tên lớp hiển thị</label>
+            <input type="text" value="${escapeHtml(c.name)}" onchange="catalog[${idx}].name=this.value.trim()">
+          </div>
+          <div class="two-col" style="margin-bottom:0;">
+            <div class="field" style="margin:0;">
+              <label>Học phí / buổi (VNĐ)</label>
+              <input type="number" step="10000" value="${c.feePerSession}" onchange="catalog[${idx}].feePerSession=Number(this.value)||0">
+            </div>
+            <div class="field" style="margin:0;">
+              <label>Phụ thu cộng giờ (đ/phút)</label>
+              <input type="number" step="500" value="${c.extraRatePerMin}" onchange="catalog[${idx}].extraRatePerMin=Number(this.value)||0">
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function addClassRow() {
+      catalog.push({ id: `L${catalog.length + 1}`, name: 'Lớp mới', schedule: 'Dạy thêm', durationMin: 120, feePerSession: 200000, extraRatePerMin: 2000 });
+      renderClassTable();
+    }
+
+    function removeClassRow(idx) {
+      catalog.splice(idx, 1);
+      renderClassTable();
+    }
+
+    function saveClassCatalog() {
+      catalog = catalog.filter(c => c.id && c.name);
+      saveJson(LS_CATALOG, catalog);
+      renderBandConfigSnippet();
+      showToast('Đã lưu bảng lớp & mức học phí.');
+    }
+
+    function renderBandConfigSnippet() {
+      const baseScannerUrl = window.location.protocol.startsWith('http')
+        ? (window.location.origin + window.location.pathname)
+        : (settings.gasUrl || '');
+      const bandClasses = catalog.map(c => ({
+        id: c.id,
+        name: c.name,
+        schedule: c.schedule || 'Dạy thêm',
+        durationMin: Number(c.durationMin) || 120,
+        accent: '#10b981'
+      }));
+      document.getElementById('bandConfigPreview').textContent =
+`export const SYNC_BASE_URL = ${JSON.stringify(baseScannerUrl)}
+export const DEFAULT_QR_MODE = 'compact'
+
+export const DEFAULT_CLASSES = ${JSON.stringify(bandClasses, null, 2)}
+`;
+    }
+
+    async function copyBandConfig() {
+      const txt = document.getElementById('bandConfigPreview').textContent;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('Đã sao chép nội dung appConfig.js');
+      } catch (_) {
+        showToast('Hãy bôi đen và copy thủ công trong khung mã.', true);
+      }
+    }
+
+    function switchTab(name) {
+      if (name !== 'scan') stopCamera();
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(`tab-${name}`).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${name}"]`).classList.add('active');
+      if (name === 'history') renderHistory();
+      if (name === 'settings') renderSettings();
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isError ? ' err' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = 'toast'; }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function checkUrlPayloadOnLoad() {
+      const params = new URLSearchParams(window.location.search);
+      const p = params.get('p');
+      if (p) {
+        onQrDecoded(p);
+        try { window.history.replaceState({}, document.title, window.location.pathname); } catch (_) {}
+      }
+    }
+
+    applyTheme(localStorage.getItem(LS_THEME) || 'light');
+    renderSettings();
+    renderHistory();
+    checkUrlPayloadOnLoad();
+  </script>
+</body>
+</html>
